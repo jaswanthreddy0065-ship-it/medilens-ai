@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ResponsiveContainer,
   BarChart,
@@ -26,11 +26,11 @@ import {
   Sparkles,
   Stethoscope,
 } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 import type {
   AnalyzedReport,
   MedicalParameter,
   ParameterStatus,
-  SupportedLanguage,
 } from '../types/medical';
 import { downloadReportPdf } from '../utils/pdfExport';
 
@@ -38,54 +38,35 @@ interface VisualDashboardProps {
   report: AnalyzedReport | null;
   isTranslating: boolean;
   translationError: string | null;
+  defaultViewMode?: 'cards' | 'table';
+  showContextTips?: boolean;
   onGoToUpload: () => void;
   onLoadDemo: () => void;
   onOpenChat: (prefill?: string) => void;
 }
 
-const STATUS_META: Record<
+const STATUS_STYLE: Record<
   ParameterStatus,
   {
-    label: Record<SupportedLanguage, string>;
     badgeClass: string;
     barColor: string;
   }
 > = {
   within_range: {
-    label: {
-      en: 'Within Range',
-      te: 'సాధారణ పరిధిలో',
-      hi: 'सामान्य सीमा में',
-    },
     badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200',
     barColor: '#16A34A',
   },
   above_range: {
-    label: {
-      en: 'Above Range',
-      te: 'పరిధి కంటే ఎక్కువ',
-      hi: 'सीमा से अधिक',
-    },
     badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
     barColor: '#D97706',
   },
   below_range: {
-    label: {
-      en: 'Below Range',
-      te: 'పరిధి కంటే తక్కువ',
-      hi: 'सीमा से कम',
-    },
-    badgeClass: 'bg-sky-50 text-sky-800 border-sky-200',
-    barColor: '#0284C7',
+    badgeClass: 'bg-sky-50 text-[#173B67] border-sky-200',
+    barColor: '#4DA8DA',
   },
   unavailable: {
-    label: {
-      en: 'Unavailable / Uncertain',
-      te: 'అందుబాటులో లేదు',
-      hi: 'अनुपलब्ध / अनिश्चित',
-    },
-    badgeClass: 'bg-slate-100 text-slate-700 border-slate-300',
-    barColor: '#64748B',
+    badgeClass: 'bg-slate-100 text-[#718096] border-slate-300',
+    barColor: '#718096',
   },
 };
 
@@ -105,7 +86,10 @@ interface NormalizedChartDatum {
   rangeDisplay: string;
 }
 
-function buildNormalizedChartData(parameters: MedicalParameter[]): NormalizedChartDatum[] {
+function buildNormalizedChartData(
+  parameters: MedicalParameter[],
+  unavailableLabel: string,
+): NormalizedChartDatum[] {
   const rows: NormalizedChartDatum[] = [];
 
   for (const p of parameters) {
@@ -126,6 +110,8 @@ function buildNormalizedChartData(parameters: MedicalParameter[]): NormalizedCha
     const unitSuffix = p.unit !== 'Unavailable' ? ` ${p.unit}` : '';
     const shortName =
       p.testName.length > 22 ? `${p.testName.slice(0, 20)}...` : p.testName;
+    const refText =
+      p.referenceRangeText === 'Unavailable' ? unavailableLabel : `${p.referenceRangeText}${unitSuffix}`;
 
     rows.push({
       name: p.testName,
@@ -133,7 +119,7 @@ function buildNormalizedChartData(parameters: MedicalParameter[]): NormalizedCha
       normalizedPct: clamped,
       status: p.status,
       measuredDisplay: `${p.measuredValue}${unitSuffix}`,
-      rangeDisplay: `${p.referenceRangeText}${unitSuffix}`,
+      rangeDisplay: refText,
     });
   }
 
@@ -144,14 +130,21 @@ export function VisualDashboard({
   report,
   isTranslating,
   translationError,
+  defaultViewMode = 'cards',
+  showContextTips = true,
   onGoToUpload,
   onLoadDemo,
   onOpenChat,
 }: VisualDashboardProps) {
+  const { t } = useLanguage();
   const [statusFilter, setStatusFilter] = useState<'all' | ParameterStatus>('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [viewMode, setViewMode] = useState<'cards' | 'table'>('cards');
+  const [viewMode, setViewMode] = useState<'cards' | 'table'>(defaultViewMode);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
+
+  useEffect(() => {
+    setViewMode(defaultViewMode);
+  }, [defaultViewMode]);
 
   const counts = useMemo(() => {
     if (!report) {
@@ -167,36 +160,35 @@ export function VisualDashboard({
   }, [report]);
 
   const normalizedChartData = useMemo(
-    () => (report ? buildNormalizedChartData(report.parameters) : []),
-    [report],
+    () => (report ? buildNormalizedChartData(report.parameters, t.common.unavailable) : []),
+    [report, t.common.unavailable],
   );
 
   const statusDistributionData = useMemo(() => {
     if (!report) return [];
-    const lang = report.language;
     return [
       {
-        label: STATUS_META.within_range.label[lang],
+        label: t.dashboard.statusLabels.within_range,
         count: counts.within,
-        color: STATUS_META.within_range.barColor,
+        color: STATUS_STYLE.within_range.barColor,
       },
       {
-        label: STATUS_META.above_range.label[lang],
+        label: t.dashboard.statusLabels.above_range,
         count: counts.above,
-        color: STATUS_META.above_range.barColor,
+        color: STATUS_STYLE.above_range.barColor,
       },
       {
-        label: STATUS_META.below_range.label[lang],
+        label: t.dashboard.statusLabels.below_range,
         count: counts.below,
-        color: STATUS_META.below_range.barColor,
+        color: STATUS_STYLE.below_range.barColor,
       },
       {
-        label: STATUS_META.unavailable.label[lang],
+        label: t.dashboard.statusLabels.unavailable,
         count: counts.unavailable,
-        color: STATUS_META.unavailable.barColor,
+        color: STATUS_STYLE.unavailable.barColor,
       },
     ];
-  }, [report, counts]);
+  }, [report, counts, t.dashboard.statusLabels]);
 
   const filteredParameters = useMemo(() => {
     if (!report) return [];
@@ -215,31 +207,29 @@ export function VisualDashboard({
   if (!report) {
     return (
       <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center max-w-2xl mx-auto my-8">
-        <div className="w-12 h-12 rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-center text-sky-700 mx-auto mb-4">
+        <div className="w-12 h-12 rounded-xl bg-[#F6F9FC] border border-slate-200 flex items-center justify-center text-[#173B67] mx-auto mb-4">
           <Upload className="w-6 h-6" />
         </div>
-        <h2 className="text-xl font-semibold text-slate-900">No Report Analyzed Yet</h2>
-        <p className="text-sm text-slate-600 mt-2 max-w-md mx-auto">
-          Upload a medical laboratory report in PDF, JPG, or PNG format to view extracted values,
-          reference-range charts, and plain-language explanations, or load the fictional sample
-          demonstration report.
+        <h2 className="text-xl font-bold text-[#172B4D]">{t.dashboard.emptyTitle}</h2>
+        <p className="text-sm text-[#718096] mt-2 max-w-md mx-auto leading-relaxed">
+          {t.dashboard.emptyBody}
         </p>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <button
             type="button"
             onClick={onGoToUpload}
-            className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#173B67] hover:bg-[#102A4B] rounded-xl transition-colors cursor-pointer"
           >
             <Upload className="w-4 h-4" />
-            <span>Upload Lab Report</span>
+            <span>{t.dashboard.uploadLabReport}</span>
           </button>
           <button
             type="button"
             onClick={onLoadDemo}
-            className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-sky-800 bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-lg transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-[#173B67] bg-[#F6F9FC] hover:bg-sky-50 border border-slate-200 hover:border-[#4DA8DA] rounded-xl transition-colors cursor-pointer"
           >
-            <Sparkles className="w-4 h-4" />
-            <span>Load Sample Demo Report</span>
+            <Sparkles className="w-4 h-4 text-[#20B8C5]" />
+            <span>{t.common.loadSampleDemo}</span>
           </button>
         </div>
       </div>
@@ -263,13 +253,8 @@ export function VisualDashboard({
           <div className="flex items-start gap-3">
             <FileWarning className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
             <div>
-              <p className="text-sm font-semibold text-amber-950">
-                Fictional Demonstration Data
-              </p>
-              <p className="text-xs text-amber-900 mt-0.5">
-                You are viewing a sample demonstration report. Upload your own PDF, JPG, or PNG
-                laboratory report at any time for real Gemini AI analysis.
-              </p>
+              <p className="text-sm font-semibold text-amber-950">{t.dashboard.demoNoticeTitle}</p>
+              <p className="text-xs text-amber-900 mt-0.5">{t.dashboard.demoNoticeBody}</p>
             </div>
           </div>
           <button
@@ -277,16 +262,16 @@ export function VisualDashboard({
             onClick={onGoToUpload}
             className="px-3.5 py-2 text-xs font-semibold text-amber-950 bg-white hover:bg-amber-100 border border-amber-300 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
-            Upload Real Report
+            {t.common.uploadRealReport}
           </button>
         </div>
       )}
 
       {/* Translating / Error Banners */}
       {isTranslating && (
-        <div className="p-3.5 rounded-xl bg-sky-50 border border-sky-200 flex items-center gap-2.5 text-sm text-sky-900">
-          <Loader2 className="w-4 h-4 animate-spin text-sky-700" />
-          <span>Translating explanations while preserving clinical terms, values, and units...</span>
+        <div className="p-4 rounded-xl bg-sky-50/80 border border-[#4DA8DA]/40 flex items-center gap-2.5 text-sm text-[#172B4D]">
+          <Loader2 className="w-4 h-4 animate-spin text-[#173B67] shrink-0" />
+          <span>{t.dashboard.translatingBanner}</span>
         </div>
       )}
       {translationError && (
@@ -298,77 +283,77 @@ export function VisualDashboard({
       {/* Report Header Card */}
       <div className="bg-white rounded-2xl border border-slate-200 p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
         <div>
-          <p className="text-xs font-medium text-slate-500">
+          <p className="text-xs font-medium text-[#718096]">
             {report.labName} · {report.reportDate} · {report.fileName}
           </p>
-          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mt-1">
+          <h2 className="text-xl sm:text-2xl font-bold text-[#172B4D] mt-1">
             {report.reportTitle}
           </h2>
-          <p className="text-sm text-slate-600 mt-1.5">{report.patientContextNote}</p>
+          <p className="text-sm text-[#718096] mt-1.5">{report.patientContextNote}</p>
         </div>
         <div className="flex flex-wrap items-center gap-3 shrink-0">
           <button
             type="button"
             onClick={() => onOpenChat()}
-            className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-sky-800 bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-[#173B67] bg-[#F6F9FC] hover:bg-sky-50 border border-slate-200 hover:border-[#4DA8DA] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <MessageSquareText className="w-4 h-4" />
-            <span>Ask MediLens AI</span>
+            <MessageSquareText className="w-4 h-4 text-[#20B8C5]" />
+            <span>{t.dashboard.askMediLensButton}</span>
           </button>
           <button
             type="button"
             onClick={handleDownloadPdf}
-            disabled={isExportingPdf}
-            className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
+            disabled={isExportingPdf || isTranslating}
+            className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-[#173B67] hover:bg-[#102A4B] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
           >
             {isExportingPdf ? (
               <Loader2 className="w-4 h-4 animate-spin" />
             ) : (
               <Download className="w-4 h-4" />
             )}
-            <span>Download PDF Summary</span>
+            <span>{t.dashboard.downloadPdfButton}</span>
           </button>
         </div>
       </div>
 
       {/* KPI Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-xl border border-slate-200 p-5">
-          <p className="text-xs font-medium text-slate-500">Extracted Parameters</p>
-          <p className="mt-2 text-3xl font-bold text-slate-900 font-mono tabular-nums">
+        <div className="bg-white rounded-2xl border border-slate-200 p-5">
+          <p className="text-xs font-medium text-[#718096]">{t.dashboard.kpiTotalTitle}</p>
+          <p className="mt-2 text-3xl font-bold text-[#172B4D] font-mono tabular-nums">
             {counts.total}
           </p>
-          <p className="mt-1 text-xs text-slate-500">Parsed from uploaded report</p>
+          <p className="mt-1 text-xs text-[#718096]">{t.dashboard.kpiTotalSub}</p>
         </div>
-        <div className="bg-white rounded-xl border border-slate-200 p-5">
+        <div className="bg-white rounded-2xl border border-slate-200 p-5">
           <div className="flex items-center justify-between text-xs font-medium text-emerald-700">
-            <span>{STATUS_META.within_range.label[report.language]}</span>
-            <CheckCircle2 className="w-4 h-4" />
+            <span>{t.dashboard.statusLabels.within_range}</span>
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
           </div>
           <p className="mt-2 text-3xl font-bold text-emerald-700 font-mono tabular-nums">
             {counts.within}
           </p>
-          <p className="mt-1 text-xs text-slate-500">Inside stated lab interval</p>
+          <p className="mt-1 text-xs text-[#718096]">{t.dashboard.kpiWithinSub}</p>
         </div>
-        <div className="bg-white rounded-xl border border-slate-200 p-5">
+        <div className="bg-white rounded-2xl border border-slate-200 p-5">
           <div className="flex items-center justify-between text-xs font-medium text-amber-700">
-            <span>{STATUS_META.above_range.label[report.language]}</span>
-            <ArrowUpRight className="w-4 h-4" />
+            <span>{t.dashboard.statusLabels.above_range}</span>
+            <ArrowUpRight className="w-4 h-4 shrink-0" />
           </div>
           <p className="mt-2 text-3xl font-bold text-amber-700 font-mono tabular-nums">
             {counts.above}
           </p>
-          <p className="mt-1 text-xs text-slate-500">Higher than upper lab bound</p>
+          <p className="mt-1 text-xs text-[#718096]">{t.dashboard.kpiAboveSub}</p>
         </div>
-        <div className="bg-white rounded-xl border border-slate-200 p-5">
-          <div className="flex items-center justify-between text-xs font-medium text-sky-700">
-            <span>{STATUS_META.below_range.label[report.language]}</span>
-            <ArrowDownRight className="w-4 h-4" />
+        <div className="bg-white rounded-2xl border border-slate-200 p-5">
+          <div className="flex items-center justify-between text-xs font-medium text-[#173B67]">
+            <span>{t.dashboard.statusLabels.below_range}</span>
+            <ArrowDownRight className="w-4 h-4 shrink-0 text-[#4DA8DA]" />
           </div>
-          <p className="mt-2 text-3xl font-bold text-sky-700 font-mono tabular-nums">
+          <p className="mt-2 text-3xl font-bold text-[#173B67] font-mono tabular-nums">
             {counts.below}
           </p>
-          <p className="mt-1 text-xs text-slate-500">Lower than lower lab bound</p>
+          <p className="mt-1 text-xs text-[#718096]">{t.dashboard.kpiBelowSub}</p>
         </div>
       </div>
 
@@ -377,26 +362,24 @@ export function VisualDashboard({
         <div className="xl:col-span-8 bg-white rounded-2xl border border-slate-200 p-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
             <div>
-              <h3 className="text-base font-semibold text-slate-900">
-                Measured Values vs. Laboratory Reference Interval
+              <h3 className="text-base font-bold text-[#172B4D]">
+                {t.dashboard.chartRangeTitle}
               </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
-                0% marks the lower lab limit and 100% marks the upper lab limit. Hover any bar for exact units.
-              </p>
+              <p className="text-xs text-[#718096] mt-0.5">{t.dashboard.chartRangeSubtitle}</p>
             </div>
             {/* Explicit Legend */}
-            <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-700 shrink-0">
+            <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-[#172B4D] shrink-0">
               <span className="inline-flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-sm bg-emerald-600" />
-                Within
+                {t.dashboard.legendWithin}
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-sm bg-amber-600" />
-                Above
+                {t.dashboard.legendAbove}
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-sm bg-sky-600" />
-                Below
+                <span className="w-2.5 h-2.5 rounded-sm bg-[#4DA8DA]" />
+                {t.dashboard.legendBelow}
               </span>
             </div>
           </div>
@@ -414,70 +397,77 @@ export function VisualDashboard({
                     type="number"
                     domain={[0, 150]}
                     tickFormatter={(v) => `${v}%`}
-                    tick={{ fontSize: 11, fill: '#64748B' }}
+                    tick={{ fontSize: 11, fill: '#718096' }}
                   />
                   <YAxis
                     type="category"
                     dataKey="shortName"
                     width={150}
-                    tick={{ fontSize: 11, fill: '#1E293B' }}
+                    tick={{ fontSize: 11, fill: '#172B4D' }}
                   />
                   <Tooltip
-                    cursor={{ fill: '#F8FAFC' }}
+                    cursor={{ fill: '#F6F9FC' }}
                     content={({ active, payload }) => {
                       if (!active || !payload || !payload.length) return null;
                       const item = payload[0].payload as NormalizedChartDatum;
                       return (
-                        <div className="bg-white border border-slate-200 rounded-lg p-3 shadow-sm text-xs">
-                          <p className="font-semibold text-slate-900">{item.name}</p>
-                          <p className="mt-1 text-slate-700 font-mono tabular-nums">
-                            Measured: <span className="font-semibold">{item.measuredDisplay}</span>
+                        <div className="bg-white border border-slate-200 rounded-xl p-3 shadow-sm text-xs">
+                          <p className="font-bold text-[#172B4D]">{item.name}</p>
+                          <p className="mt-1 text-[#172B4D] font-mono tabular-nums">
+                            {t.dashboard.tooltipMeasured}:{' '}
+                            <span className="font-semibold">{item.measuredDisplay}</span>
                           </p>
-                          <p className="text-slate-600 font-mono tabular-nums">
-                            Ref Range: {item.rangeDisplay}
+                          <p className="text-[#718096] font-mono tabular-nums">
+                            {t.dashboard.tooltipRefRange}: {item.rangeDisplay}
                           </p>
                         </div>
                       );
                     }}
                   />
-                  <ReferenceLine x={0} stroke="#0F172A" strokeDasharray="3 3" />
+                  <ReferenceLine x={0} stroke="#173B67" strokeDasharray="3 3" />
                   <ReferenceLine
                     x={100}
-                    stroke="#0F172A"
+                    stroke="#173B67"
                     strokeDasharray="3 3"
-                    label={{ value: 'Upper Limit', position: 'top', fill: '#475569', fontSize: 10 }}
+                    label={{
+                      value: t.dashboard.chartUpperLimit,
+                      position: 'top',
+                      fill: '#718096',
+                      fontSize: 10,
+                    }}
                   />
                   <Bar dataKey="normalizedPct" radius={[0, 4, 4, 0]} barSize={16}>
                     {normalizedChartData.map((entry, idx) => (
-                      <Cell key={`cell-${idx}`} fill={STATUS_META[entry.status].barColor} />
+                      <Cell key={`cell-${idx}`} fill={STATUS_STYLE[entry.status].barColor} />
                     ))}
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
             </div>
           ) : (
-            <div className="h-64 flex items-center justify-center text-sm text-slate-500 bg-slate-50 rounded-xl border border-slate-200">
-              No numeric parameters with explicit reference bounds were available to plot.
+            <div className="h-64 flex items-center justify-center text-sm text-[#718096] bg-[#F6F9FC] rounded-xl border border-slate-200 px-4 text-center">
+              {t.dashboard.chartNoNumeric}
             </div>
           )}
         </div>
 
         <div className="xl:col-span-4 bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between">
           <div>
-            <h3 className="text-base font-semibold text-slate-900">Status Distribution</h3>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Count of parameters by laboratory range comparison
-            </p>
+            <h3 className="text-base font-bold text-[#172B4D]">{t.dashboard.chartStatusTitle}</h3>
+            <p className="text-xs text-[#718096] mt-0.5">{t.dashboard.chartStatusSubtitle}</p>
           </div>
           <div className="h-64 w-full my-4">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={statusDistributionData} margin={{ top: 10, right: 12, left: -16, bottom: 8 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
-                <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#334155' }} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#64748B' }} />
+                <XAxis dataKey="label" tick={{ fontSize: 10, fill: '#172B4D' }} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#718096' }} />
                 <Tooltip
-                  cursor={{ fill: '#F8FAFC' }}
-                  formatter={(value) => [`${value} tests`, 'Count']}
+                  cursor={{ fill: '#F6F9FC' }}
+                  formatter={(value) => [
+                    `${value} ${t.dashboard.chartStatusTooltipUnit}`,
+                    t.dashboard.chartStatusCountLabel,
+                  ]}
                 />
                 <Bar dataKey="count" radius={[6, 6, 0, 0]} barSize={36}>
                   {statusDistributionData.map((entry, idx) => (
@@ -487,27 +477,27 @@ export function VisualDashboard({
               </BarChart>
             </ResponsiveContainer>
           </div>
-          <p className="text-xs text-slate-500 border-t border-slate-100 pt-3">
-            Out-of-range classifications reflect numerical comparison only, not medical diagnoses.
+          <p className="text-xs text-[#718096] border-t border-slate-100 pt-3">
+            {t.dashboard.chartStatusFootnote}
           </p>
         </div>
       </div>
 
-      {/* Report Summary & Observations */}
+      {/* Report Overview & Doctor Questions */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
-          <h3 className="text-base font-semibold text-slate-900">Report Summary</h3>
-          <p className="text-sm text-slate-700 leading-relaxed">{report.summary.overview}</p>
+          <h3 className="text-base font-bold text-[#172B4D]">{t.dashboard.summaryTitle}</h3>
+          <p className="text-sm text-[#172B4D]/90 leading-relaxed">{report.summary.overview}</p>
 
           {report.summary.keyObservations.length > 0 && (
-            <div className="pt-2">
-              <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">
-                Key Observations
+            <div className="pt-2 border-t border-slate-100">
+              <h4 className="text-xs font-semibold text-[#718096] mb-2">
+                {t.dashboard.keyObservationsTitle}
               </h4>
-              <ul className="space-y-2 text-sm text-slate-700">
+              <ul className="space-y-2 text-sm text-[#172B4D]/90">
                 {report.summary.keyObservations.map((obs, i) => (
                   <li key={i} className="flex items-start gap-2.5">
-                    <span className="text-sky-700 font-semibold mt-0.5">·</span>
+                    <span className="text-[#20B8C5] font-bold mt-0.5">·</span>
                     <span>{obs}</span>
                   </li>
                 ))}
@@ -517,23 +507,23 @@ export function VisualDashboard({
         </div>
 
         <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
-          <div className="flex items-center gap-2 text-slate-900">
-            <Stethoscope className="w-4 h-4 text-sky-700" />
-            <h3 className="text-base font-semibold">Questions to Ask Your Doctor</h3>
+          <div className="flex items-center gap-2 text-[#172B4D]">
+            <Stethoscope className="w-4 h-4 text-[#4DA8DA]" />
+            <h3 className="text-base font-bold">{t.dashboard.questionsTitle}</h3>
           </div>
-          <ul className="space-y-2.5 text-sm text-slate-700">
+          <ul className="space-y-2.5 text-sm text-[#172B4D]">
             {report.summary.questionsForDoctor.map((q, i) => (
-              <li key={i} className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <li key={i} className="p-3 rounded-xl bg-[#F6F9FC] border border-slate-200/80">
                 {q}
               </li>
             ))}
           </ul>
           {report.summary.limitationsAndCaveats.length > 0 && (
             <div className="pt-2 border-t border-slate-100">
-              <h4 className="text-xs font-semibold text-slate-500 mb-1.5">
-                Important Caveats
+              <h4 className="text-xs font-semibold text-[#718096] mb-1.5">
+                {t.dashboard.caveatsTitle}
               </h4>
-              <ul className="space-y-1 text-xs text-slate-600">
+              <ul className="space-y-1 text-xs text-[#718096]">
                 {report.summary.limitationsAndCaveats.map((c, i) => (
                   <li key={i}>· {c}</li>
                 ))}
@@ -543,40 +533,38 @@ export function VisualDashboard({
         </div>
       </div>
 
-      {/* Parameters Toolbar */}
+      {/* Extracted Parameters Section */}
       <div className="bg-white rounded-2xl border border-slate-200 p-6">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
           <div>
-            <h3 className="text-lg font-semibold text-slate-900">
-              Extracted Parameters & Explanations
-            </h3>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Showing {filteredParameters.length} of {report.parameters.length} parameters
+            <h3 className="text-lg font-bold text-[#172B4D]">{t.dashboard.paramsTitle}</h3>
+            <p className="text-xs text-[#718096] mt-0.5">
+              {t.dashboard.showingCount(filteredParameters.length, report.parameters.length)}
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
             {/* Search */}
             <div className="relative">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 text-[#718096] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search test name..."
-                className="pl-9 pr-3 py-1.5 text-sm border border-slate-200 rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-600"
+                placeholder={t.dashboard.searchPlaceholder}
+                className="pl-9 pr-3 py-1.5 text-sm border border-slate-200 rounded-lg bg-[#F6F9FC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4DA8DA]"
               />
             </div>
 
             {/* Filter tabs */}
-            <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg overflow-x-auto">
+            <div className="flex items-center gap-1 p-1 bg-[#F6F9FC] border border-slate-200 rounded-lg overflow-x-auto">
               {(
                 [
-                  { id: 'all', label: 'All' },
-                  { id: 'within_range', label: 'Within' },
-                  { id: 'above_range', label: 'Above' },
-                  { id: 'below_range', label: 'Below' },
-                  { id: 'unavailable', label: 'Unavailable' },
+                  { id: 'all', label: t.dashboard.filterAll },
+                  { id: 'within_range', label: t.dashboard.filterWithin },
+                  { id: 'above_range', label: t.dashboard.filterAbove },
+                  { id: 'below_range', label: t.dashboard.filterBelow },
+                  { id: 'unavailable', label: t.dashboard.filterUnavailable },
                 ] as const
               ).map((tab) => (
                 <button
@@ -585,8 +573,8 @@ export function VisualDashboard({
                   onClick={() => setStatusFilter(tab.id)}
                   className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     statusFilter === tab.id
-                      ? 'bg-white text-slate-900 shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-[#173B67] text-white'
+                      : 'text-[#718096] hover:text-[#172B4D]'
                   }`}
                 >
                   {tab.label}
@@ -595,13 +583,13 @@ export function VisualDashboard({
             </div>
 
             {/* View mode toggle */}
-            <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
+            <div className="flex items-center gap-1 p-1 bg-[#F6F9FC] border border-slate-200 rounded-lg">
               <button
                 type="button"
                 onClick={() => setViewMode('cards')}
                 aria-label="Card view"
                 className={`p-1.5 rounded-md transition-colors cursor-pointer ${
-                  viewMode === 'cards' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
+                  viewMode === 'cards' ? 'bg-[#173B67] text-white' : 'text-[#718096]'
                 }`}
               >
                 <LayoutGrid className="w-4 h-4" />
@@ -611,7 +599,7 @@ export function VisualDashboard({
                 onClick={() => setViewMode('table')}
                 aria-label="Table view"
                 className={`p-1.5 rounded-md transition-colors cursor-pointer ${
-                  viewMode === 'table' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
+                  viewMode === 'table' ? 'bg-[#173B67] text-white' : 'text-[#718096]'
                 }`}
               >
                 <TableIcon className="w-4 h-4" />
@@ -620,80 +608,115 @@ export function VisualDashboard({
           </div>
         </div>
 
-        {filteredParameters.length === 0 ? (
-          <div className="py-12 text-center text-sm text-slate-500">
-            No parameters match your current filter or search.
+        {isTranslating ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 animate-pulse">
+            {[1, 2, 3, 4].map((slot) => (
+              <div
+                key={slot}
+                className="p-5 rounded-xl border border-slate-200 bg-[#F6F9FC] space-y-3"
+              >
+                <div className="flex justify-between">
+                  <div className="h-4 w-36 bg-slate-200 rounded" />
+                  <div className="h-6 w-24 bg-slate-200 rounded" />
+                </div>
+                <div className="h-14 w-full bg-white border border-slate-200 rounded-lg" />
+                <div className="h-3 w-full bg-slate-200 rounded" />
+                <div className="h-3 w-4/5 bg-slate-200 rounded" />
+              </div>
+            ))}
+          </div>
+        ) : filteredParameters.length === 0 ? (
+          <div className="py-12 text-center text-sm text-[#718096]">
+            {t.dashboard.noFilterMatches}
           </div>
         ) : viewMode === 'cards' ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {filteredParameters.map((param) => {
-              const meta = STATUS_META[param.status];
+              const style = STATUS_STYLE[param.status];
+              const displayRef =
+                param.referenceRangeText === 'Unavailable'
+                  ? t.common.unavailable
+                  : param.referenceRangeText;
+              const displayMeasured =
+                param.measuredValue === 'Unavailable'
+                  ? t.common.unavailable
+                  : param.measuredValue;
               return (
                 <div
                   key={param.id}
-                  className="p-5 rounded-xl border border-slate-200 bg-slate-50/60 flex flex-col justify-between gap-4"
+                  className="p-5 rounded-xl border border-slate-200 bg-[#F6F9FC]/60 hover:border-[#4DA8DA]/60 transition-colors flex flex-col justify-between gap-4"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <p className="text-xs font-medium text-slate-500">{param.category}</p>
-                        <h4 className="text-base font-semibold text-slate-900 mt-0.5">
+                        <p className="text-xs font-medium text-[#718096]">{param.category}</p>
+                        <h4 className="text-base font-bold text-[#172B4D] mt-0.5">
                           {param.testName}
                         </h4>
                       </div>
                       <span
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold border rounded-md whitespace-nowrap shrink-0 ${meta.badgeClass}`}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold border rounded-md whitespace-nowrap shrink-0 ${style.badgeClass}`}
                       >
                         <StatusIcon status={param.status} />
-                        <span>{meta.label[report.language]}</span>
+                        <span>{t.dashboard.statusLabels[param.status]}</span>
                       </span>
                     </div>
 
                     <div className="mt-4 grid grid-cols-2 gap-3 p-3 rounded-lg bg-white border border-slate-200">
                       <div>
-                        <p className="text-xs text-slate-500">Measured Value</p>
-                        <p className="mt-0.5 text-lg font-bold text-slate-900 font-mono tabular-nums">
-                          {param.measuredValue}{' '}
+                        <p className="text-xs text-[#718096]">{t.dashboard.measuredValueLabel}</p>
+                        <p className="mt-0.5 text-lg font-bold text-[#172B4D] font-mono tabular-nums">
+                          {displayMeasured}{' '}
                           {param.unit !== 'Unavailable' && (
-                            <span className="text-xs font-normal text-slate-500">{param.unit}</span>
+                            <span className="text-xs font-normal text-[#718096]">{param.unit}</span>
                           )}
                         </p>
                       </div>
                       <div>
-                        <p className="text-xs text-slate-500">Lab Reference Range</p>
-                        <p className="mt-0.5 text-sm font-semibold text-slate-700 font-mono tabular-nums">
-                          {param.referenceRangeText}{' '}
+                        <p className="text-xs text-[#718096]">{t.dashboard.refRangeLabel}</p>
+                        <p className="mt-0.5 text-sm font-semibold text-[#172B4D] font-mono tabular-nums">
+                          {displayRef}{' '}
                           {param.unit !== 'Unavailable' && param.referenceRangeText !== 'Unavailable' && (
-                            <span className="text-xs font-normal text-slate-500">{param.unit}</span>
+                            <span className="text-xs font-normal text-[#718096]">{param.unit}</span>
                           )}
                         </p>
                       </div>
                     </div>
 
-                    <p className="mt-3 text-sm text-slate-700 leading-relaxed">
+                    <p className="mt-3 text-sm text-[#172B4D]/90 leading-relaxed">
                       {param.simpleExplanation}
                     </p>
-                    <p className="mt-2 text-xs text-slate-600 leading-relaxed">
-                      <span className="font-semibold text-slate-700">Context & limitations:</span>{' '}
-                      {param.importantContext}
-                    </p>
+                    {showContextTips && (
+                      <p className="mt-2 text-xs text-[#718096] leading-relaxed">
+                        <span className="font-semibold text-[#172B4D]">{t.dashboard.contextLabel}:</span>{' '}
+                        {param.importantContext}
+                      </p>
+                    )}
                   </div>
 
                   <div className="flex items-center justify-between pt-3 border-t border-slate-200/80 text-xs">
-                    <span className="text-slate-500">
-                      Extraction confidence:{' '}
-                      <strong className="text-slate-700">
-                        {param.confidence === 'high' ? 'Clear' : 'Uncertain'}
+                    <span className="text-[#718096]">
+                      {t.dashboard.confidenceLabel}:{' '}
+                      <strong className="text-[#172B4D]">
+                        {param.confidence === 'high'
+                          ? t.dashboard.confidenceClear
+                          : t.dashboard.confidenceUncertain}
                       </strong>
                     </span>
                     <button
                       type="button"
                       onClick={() =>
-                        onOpenChat(`What does my ${param.testName} result (${param.measuredValue}${param.unit !== 'Unavailable' ? ' ' + param.unit : ''}) mean?`)
+                        onOpenChat(
+                          t.dashboard.askAboutPrompt(
+                            param.testName,
+                            param.measuredValue,
+                            param.unit !== 'Unavailable' ? param.unit : '',
+                          ),
+                        )
                       }
-                      className="font-semibold text-sky-700 hover:text-sky-800 cursor-pointer"
+                      className="font-semibold text-[#173B67] hover:text-[#4DA8DA] cursor-pointer"
                     >
-                      Ask about this test →
+                      {t.dashboard.askAboutTest}
                     </button>
                   </div>
                 </div>
@@ -704,44 +727,54 @@ export function VisualDashboard({
           <div className="overflow-x-auto border border-slate-200 rounded-xl">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
-                  <th className="py-3 px-4">Test Name</th>
-                  <th className="py-3 px-4 text-right">Measured Value</th>
-                  <th className="py-3 px-4 text-right">Reference Range</th>
-                  <th className="py-3 px-4">Classification</th>
-                  <th className="py-3 px-4">Simple Explanation & Context</th>
+                <tr className="bg-[#F6F9FC] border-b border-slate-200 text-xs font-semibold text-[#718096]">
+                  <th className="py-3 px-4">{t.dashboard.tableTestName}</th>
+                  <th className="py-3 px-4 text-right">{t.dashboard.tableMeasured}</th>
+                  <th className="py-3 px-4 text-right">{t.dashboard.tableRefRange}</th>
+                  <th className="py-3 px-4">{t.dashboard.tableClassification}</th>
+                  <th className="py-3 px-4">{t.dashboard.tableExplanation}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 text-sm">
                 {filteredParameters.map((param) => {
-                  const meta = STATUS_META[param.status];
+                  const style = STATUS_STYLE[param.status];
+                  const displayRef =
+                    param.referenceRangeText === 'Unavailable'
+                      ? t.common.unavailable
+                      : param.referenceRangeText;
+                  const displayMeasured =
+                    param.measuredValue === 'Unavailable'
+                      ? t.common.unavailable
+                      : param.measuredValue;
                   return (
-                    <tr key={param.id} className="hover:bg-slate-50/70 align-top">
+                    <tr key={param.id} className="hover:bg-[#F6F9FC]/70 align-top">
                       <td className="py-3.5 px-4">
-                        <p className="font-semibold text-slate-900">{param.testName}</p>
-                        <p className="text-xs text-slate-500 mt-0.5">{param.category}</p>
+                        <p className="font-semibold text-[#172B4D]">{param.testName}</p>
+                        <p className="text-xs text-[#718096] mt-0.5">{param.category}</p>
                       </td>
-                      <td className="py-3.5 px-4 text-right font-mono tabular-nums font-semibold text-slate-900 whitespace-nowrap">
-                        {param.measuredValue}
+                      <td className="py-3.5 px-4 text-right font-mono tabular-nums font-semibold text-[#172B4D] whitespace-nowrap">
+                        {displayMeasured}
                         {param.unit !== 'Unavailable' ? ` ${param.unit}` : ''}
                       </td>
-                      <td className="py-3.5 px-4 text-right font-mono tabular-nums text-slate-700 whitespace-nowrap">
-                        {param.referenceRangeText}
+                      <td className="py-3.5 px-4 text-right font-mono tabular-nums text-[#172B4D] whitespace-nowrap">
+                        {displayRef}
                         {param.unit !== 'Unavailable' && param.referenceRangeText !== 'Unavailable'
                           ? ` ${param.unit}`
                           : ''}
                       </td>
                       <td className="py-3.5 px-4">
                         <span
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold border rounded-md whitespace-nowrap ${meta.badgeClass}`}
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold border rounded-md whitespace-nowrap ${style.badgeClass}`}
                         >
                           <StatusIcon status={param.status} />
-                          <span>{meta.label[report.language]}</span>
+                          <span>{t.dashboard.statusLabels[param.status]}</span>
                         </span>
                       </td>
                       <td className="py-3.5 px-4 max-w-md">
-                        <p className="text-slate-700">{param.simpleExplanation}</p>
-                        <p className="text-xs text-slate-500 mt-1">{param.importantContext}</p>
+                        <p className="text-[#172B4D]/90">{param.simpleExplanation}</p>
+                        {showContextTips && (
+                          <p className="text-xs text-[#718096] mt-1">{param.importantContext}</p>
+                        )}
                       </td>
                     </tr>
                   );
@@ -753,8 +786,9 @@ export function VisualDashboard({
       </div>
 
       {/* Medical Safety Disclaimer */}
-      <div className="p-4 rounded-xl bg-slate-100 border border-slate-200 text-xs text-slate-600 leading-relaxed">
-        <strong className="text-slate-800">Medical Disclaimer:</strong> {report.medicalDisclaimer}
+      <div className="p-4 rounded-xl bg-white border border-slate-200 text-xs text-[#718096] leading-relaxed">
+        <strong className="text-[#172B4D]">{t.dashboard.disclaimerPrefix}:</strong>{' '}
+        {report.medicalDisclaimer}
       </div>
     </div>
   );

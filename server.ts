@@ -6,7 +6,13 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 import type { Request, Response, NextFunction } from 'express';
 import multer from 'multer';
-import { GoogleGenAI } from '@google/genai';
+import {
+  classifyGeminiError,
+  getActiveGeminiModel,
+  getGeminiClient,
+  hashBuffer,
+  withSmartRetry,
+} from './server/geminiService.ts';
 import type {
   AnalyzedReport,
   MedicalParameter,
@@ -35,14 +41,58 @@ const LANGUAGE_LABELS: Record<SupportedLanguage, string> = {
   hi: 'Hindi (हिन्दी)',
 };
 
-function getGeminiClient(): GoogleGenAI | null {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
+const CACHE_TTL_MS = 15 * 60 * 1000;
+const MAX_CACHE_ENTRIES = 15;
+const inFlightAnalyses = new Map<string, Promise<AnalyzedReport>>();
+const recentAnalysisCache = new Map<string, { report: AnalyzedReport; expiresAt: number }>();
+const inFlightTranslations = new Map<string, Promise<AnalyzedReport>>();
+const recentTranslationCache = new Map<string, { report: AnalyzedReport; expiresAt: number }>();
+
+const MEDICAL_TRANSLATION_RULES: Record<SupportedLanguage, string> = {
+  en: 'Write all explanations, summaries, observations, doctor questions, caveats, and disclaimer in clear, simple, compassionate everyday English.',
+  te: 'Translate ALL explanatory text completely into natural, grammatically correct Telugu (తెలుగు) using commonly understood Telugu medical terminology (e.g., రక్తంలో చక్కెర, కొలెస్ట్రాల్, థైరాయిడ్, ఇనుము నిల్వలు, ఎర్ర రక్త కణాలు, తెల్ల రక్త కణాలు). Explain difficult medical concepts simply in Telugu. Avoid unnatural word-for-word translation and do NOT leave English sentences untranslated. Keep standard abbreviations (Hb, RBC, WBC, HDL, LDL, TSH, HbA1c) and medical test names accurate while explaining their meaning in Telugu.',
+  hi: 'Translate ALL explanatory text completely into natural, grammatically correct Hindi (हिन्दी) using commonly understood Hindi medical terminology (e.g., रक्त शर्करा, कोलेस्ट्रॉल, थायरॉयड, लौह भंडार, लाल रक्त कोशिकाएँ, श्वेत रक्त कोशिकाएँ). Explain difficult medical concepts simply in Hindi. Avoid unnatural word-for-word translation and do NOT leave English sentences untranslated. Keep standard abbreviations (Hb, RBC, WBC, HDL, LDL, TSH, HbA1c) and medical test names accurate while explaining their meaning in Hindi.',
+};
+
+function getCachedAnalysis(key: string): AnalyzedReport | null {
+  const entry = recentAnalysisCache.get(key);
+  if (!entry) return null;
+  if (Date.now() > entry.expiresAt) {
+    recentAnalysisCache.delete(key);
     return null;
   }
-  return new GoogleGenAI({
-    apiKey,
-    httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
+  return entry.report;
+}
+
+function setCachedAnalysis(key: string, report: AnalyzedReport): void {
+  if (recentAnalysisCache.size >= MAX_CACHE_ENTRIES) {
+    const oldestKey = recentAnalysisCache.keys().next().value;
+    if (oldestKey) recentAnalysisCache.delete(oldestKey);
+  }
+  recentAnalysisCache.set(key, {
+    report,
+    expiresAt: Date.now() + CACHE_TTL_MS,
+  });
+}
+
+function getCachedTranslation(key: string): AnalyzedReport | null {
+  const entry = recentTranslationCache.get(key);
+  if (!entry) return null;
+  if (Date.now() > entry.expiresAt) {
+    recentTranslationCache.delete(key);
+    return null;
+  }
+  return entry.report;
+}
+
+function setCachedTranslation(key: string, report: AnalyzedReport): void {
+  if (recentTranslationCache.size >= MAX_CACHE_ENTRIES * 2) {
+    const oldestKey = recentTranslationCache.keys().next().value;
+    if (oldestKey) recentTranslationCache.delete(oldestKey);
+  }
+  recentTranslationCache.set(key, {
+    report,
+    expiresAt: Date.now() + CACHE_TTL_MS,
   });
 }
 
@@ -333,69 +383,7 @@ const TRANSLATION_SCHEMA = {
   required: ['reportTitle', 'patientContextNote', 'parameters', 'summary', 'medicalDisclaimer'],
 };
 
-async function withRetry<T>(fn: () => Promise<T>, maxAttempts = 2): Promise<T> {
-  let lastError: unknown;
-  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-    try {
-      return await fn();
-    } catch (error: unknown) {
-      lastError = error;
-      const status =
-        typeof error === 'object' && error !== null && 'status' in error
-          ? Number((error as { status?: unknown }).status)
-          : 0;
-      const isRetryable = status === 429 || status === 503 || status === 504;
-      if (!isRetryable || attempt >= maxAttempts) {
-        throw error;
-      }
-      await new Promise((resolve) => setTimeout(resolve, 600 * attempt));
-    }
-  }
-  throw lastError;
-}
-
-function classifyGeminiError(error: unknown): { httpStatus: number; message: string } {
-  const errObj = typeof error === 'object' && error !== null ? (error as Record<string, unknown>) : {};
-  const status = typeof errObj.status === 'number' ? errObj.status : 0;
-  const rawMessage = typeof errObj.message === 'string' ? errObj.message : '';
-
-  if (rawMessage === 'NO_LAB_PARAMETERS_FOUND') {
-    return {
-      httpStatus: 422,
-      message:
-        'No readable laboratory test parameters were detected in this file. Please upload a clearer PDF, JPG, or PNG image of a medical lab report.',
-    };
-  }
-  if (rawMessage === 'MALFORMED_MODEL_JSON' || rawMessage === 'INVALID_MODEL_STRUCTURE' || rawMessage === 'MISSING_PARAMETERS_ARRAY') {
-    return {
-      httpStatus: 502,
-      message:
-        'The AI response could not be validated into structured lab parameters. Please try again with a clearer image or PDF.',
-    };
-  }
-  if (status === 400 && rawMessage.includes('API_KEY')) {
-    return {
-      httpStatus: 503,
-      message: 'The configured Gemini API key appears invalid. Please verify GEMINI_API_KEY in Settings > Secrets.',
-    };
-  }
-  if (status === 403) {
-    return {
-      httpStatus: 503,
-      message: 'Gemini API access was denied. Please check your GEMINI_API_KEY permissions in Settings > Secrets.',
-    };
-  }
-  if (status === 429) {
-    return {
-      httpStatus: 429,
-      message: 'The AI service is currently rate-limited. Please wait a moment and try again.',
-    };
-  }
-  return {
-    httpStatus: 502,
-    message: 'Unable to complete the AI analysis right now. Please retry in a moment.',
-  };
-}
+// Error classification and smart retry live in ./server/geminiService.ts
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -466,46 +454,61 @@ async function startServer() {
       const ai = getGeminiClient();
       if (!ai) {
         res.status(503).json({
-          error:
-            'Gemini API key is not configured on the server. Add GEMINI_API_KEY in Settings > Secrets, or explore the Fictional Sample Demo Report.',
+          errorCategory: 'invalid_api_key',
+          error: 'Invalid API key: Check API configuration in Settings > Secrets.',
+        });
+        return;
+      }
+
+      const safeFileName = path.basename(file.originalname).slice(0, 120) || 'uploaded-report';
+      const contentHash = hashBuffer(file.buffer);
+      const dedupeKey = `${contentHash}:${language}`;
+
+      const cached = getCachedAnalysis(dedupeKey);
+      if (cached) {
+        res.json({
+          report: {
+            ...cached,
+            id: crypto.randomUUID(),
+            fileName: safeFileName,
+            analyzedAt: new Date().toISOString(),
+          },
+          cached: true,
         });
         return;
       }
 
       const languageLabel = LANGUAGE_LABELS[language];
-      const base64Data = file.buffer.toString('base64');
+      const modelName = getActiveGeminiModel();
 
-      const systemInstruction = [
-        'You are MediLens AI, a careful medical laboratory report parser and plain-language health educator.',
-        'Extract laboratory test parameters ONLY from the provided medical document.',
-        'STRICT ACCURACY RULES:',
-        '1. NEVER invent, estimate, or fill in missing measured values, units, or reference ranges.',
-        '2. If any value, unit, or reference range is illegible, cut off, or missing, explicitly set that field to "Unavailable", omit numericValue/referenceMin/referenceMax, and set confidence to "uncertain".',
-        '3. Set status to "within_range", "above_range", "below_range", or "unavailable" strictly by comparing the measured value against the laboratory reference range stated in the report.',
-        '4. Preserve medical test names, exact measured values, units, and stated reference ranges accurately.',
-        '5. Do NOT include any personal identifying information (patient full name, phone number, address, patient ID, doctor signature) anywhere in your JSON output.',
-        '6. MEDICAL SAFETY: Never diagnose diseases, never prescribe or suggest medications, and clearly state limitations and that reference ranges vary across laboratories.',
-        `7. LANGUAGE: Write reportTitle, patientContextNote, category, simpleExplanation, importantContext, summary.overview, summary.keyObservations, summary.questionsForDoctor, summary.limitationsAndCaveats, and medicalDisclaimer in ${languageLabel}. Keep testName, measuredValue, unit, and referenceRangeText accurate in standard clinical notation.`,
-      ].join('\n');
+      const runAnalysis = async (): Promise<AnalyzedReport> => {
+        const base64Data = file.buffer.toString('base64');
+        const systemInstruction = [
+          'You are MediLens AI, a medical lab report parser and non-diagnostic health educator.',
+          'Extract ONLY parameters visible in the document. Never invent values or ranges.',
+          'If unclear/missing, set string fields to "Unavailable", omit numericValue/referenceMin/referenceMax, and set confidence="uncertain".',
+          'Set status ("within_range"|"above_range"|"below_range"|"unavailable") strictly from printed ranges.',
+          'Exclude all patient/doctor PII (names, IDs, phones, addresses).',
+          'Never diagnose or prescribe; note lab range variation and advise consulting a clinician.',
+          `Target language: ${LANGUAGE_LABELS[language]}. ${MEDICAL_TRANSLATION_RULES[language]}`,
+          'NEVER translate or alter testName, measuredValue, unit, referenceRangeText, or reportDate.',
+        ].join(' ');
 
-      const userPrompt = [
-        `Analyze this medical laboratory report and return structured JSON matching the schema in ${languageLabel}.`,
-        'For each parameter found:',
-        '- Provide a simple, compassionate explanation of what the test measures in everyday language.',
-        '- Provide important context and limitations (e.g., hydration, fasting state, lab variation, why a single reading is not a diagnosis).',
-        '- If a range is a single-sided threshold like "< 200", populate referenceMax: 200 and omit referenceMin. If "> 40", populate referenceMin: 40 and omit referenceMax. If "12.0 - 15.5", populate both referenceMin and referenceMax.',
-        '- If the uploaded file is NOT a medical laboratory report or has no readable lab values, return an empty parameters array.',
-      ].join('\n');
+        const userPrompt = [
+          `Extract all lab parameters to JSON in ${languageLabel}.`,
+          'Populate referenceMin/referenceMax for bounds (e.g. "<200"->referenceMax:200; ">40"->referenceMin:40).',
+          'Include brief simpleExplanation, importantContext, summary, and disclaimer.',
+          'Return empty parameters array if not a readable lab report.',
+        ].join(' ');
 
-      const mediaPart =
-        file.mimetype === 'application/pdf'
-          ? ({ type: 'document', mime_type: 'application/pdf', data: base64Data } as const)
-          : ({ type: 'image', mime_type: file.mimetype, data: base64Data } as const);
+        const mediaPart =
+          file.mimetype === 'application/pdf'
+            ? ({ type: 'document', mime_type: 'application/pdf', data: base64Data } as const)
+            : ({ type: 'image', mime_type: file.mimetype, data: base64Data } as const);
 
-      try {
-        const interaction = await withRetry(() =>
+        const interaction = await withSmartRetry(() =>
           ai.interactions.create({
-            model: 'gemini-4-hydrogen',
+            model: modelName,
             system_instruction: systemInstruction,
             input: [mediaPart, { type: 'text', text: userPrompt }],
             response_format: {
@@ -522,7 +525,6 @@ async function startServer() {
           throw new Error('MALFORMED_MODEL_JSON');
         }
 
-        const safeFileName = path.basename(file.originalname).slice(0, 120) || 'uploaded-report';
         const analyzed = parseAndValidateReportPayload(rawText, {
           fileName: safeFileName,
           fileSizeBytes: file.size,
@@ -530,11 +532,40 @@ async function startServer() {
           language,
         });
 
-        res.json({ report: analyzed });
+        setCachedAnalysis(dedupeKey, analyzed);
+        return analyzed;
+      };
+
+      try {
+        let pending = inFlightAnalyses.get(dedupeKey);
+        if (!pending) {
+          pending = runAnalysis().finally(() => {
+            inFlightAnalyses.delete(dedupeKey);
+          });
+          inFlightAnalyses.set(dedupeKey, pending);
+        }
+
+        const analyzed = await pending;
+        res.json({
+          report: {
+            ...analyzed,
+            fileName: safeFileName,
+          },
+        });
       } catch (error: unknown) {
-        const classified = classifyGeminiError(error);
-        console.error(`[MediLens] Analyze error status=${classified.httpStatus}`);
-        res.status(classified.httpStatus).json({ error: classified.message });
+        const classified = classifyGeminiError(error, language);
+        console.error(
+          `[MediLens] Analyze error status=${classified.httpStatus} category=${classified.category}`,
+        );
+        if (classified.retryAfterSeconds && classified.httpStatus === 429) {
+          res.setHeader('Retry-After', String(classified.retryAfterSeconds));
+        }
+        res.status(classified.httpStatus).json({
+          error: classified.message,
+          errorCategory: classified.category,
+          rateLimitKind: classified.rateLimitKind,
+          retryAfterSeconds: classified.retryAfterSeconds,
+        });
       }
     });
   });
@@ -555,8 +586,10 @@ async function startServer() {
 
     const ai = getGeminiClient();
     if (!ai) {
+      const classified = classifyGeminiError({ status: 401 }, targetLanguage);
       res.status(503).json({
-        error: 'Gemini API key is not configured on the server to translate this report.',
+        errorCategory: classified.category,
+        error: classified.message,
       });
       return;
     }
@@ -570,6 +603,7 @@ async function startServer() {
         measuredValue: p.measuredValue,
         unit: p.unit,
         referenceRangeText: p.referenceRangeText,
+        status: p.status,
         category: p.category,
         simpleExplanation: p.simpleExplanation,
         importantContext: p.importantContext,
@@ -578,16 +612,45 @@ async function startServer() {
       medicalDisclaimer: report.medicalDisclaimer,
     };
 
-    try {
-      const interaction = await withRetry(() =>
+    const transKey = `${hashBuffer(Buffer.from(JSON.stringify(compactForTranslation)))}:${targetLanguage}`;
+    const cachedTranslation = getCachedTranslation(transKey);
+    if (cachedTranslation) {
+      res.json({
+        report: {
+          ...report,
+          language: targetLanguage,
+          reportTitle: cachedTranslation.reportTitle,
+          patientContextNote: cachedTranslation.patientContextNote,
+          parameters: report.parameters.map((param, idx) => {
+            const matched = cachedTranslation.parameters[idx];
+            if (!matched) return param;
+            return {
+              ...param,
+              category: matched.category,
+              simpleExplanation: matched.simpleExplanation,
+              importantContext: matched.importantContext,
+            };
+          }),
+          summary: cachedTranslation.summary,
+          medicalDisclaimer: cachedTranslation.medicalDisclaimer,
+        },
+        cached: true,
+      });
+      return;
+    }
+
+    const runTranslation = async (): Promise<AnalyzedReport> => {
+      const modelName = getActiveGeminiModel();
+      const interaction = await withSmartRetry(() =>
         ai.interactions.create({
-          model: 'gemini-4-hydrogen',
+          model: modelName,
           system_instruction: [
-            `Translate the provided medical report explanations into ${LANGUAGE_LABELS[targetLanguage]}.`,
-            'Preserve exact medical test names, numeric values, and clinical units accurately without altering measurements.',
-            'Keep every parameter id identical so items map back cleanly.',
+            `Translate the report explanations and summary into ${LANGUAGE_LABELS[targetLanguage]}.`,
+            MEDICAL_TRANSLATION_RULES[targetLanguage],
+            'Keep every parameter id identical so fields map back cleanly.',
+            'NEVER translate or alter testName, measuredValue, unit, referenceRangeText, or dates—preserve all numbers and units verbatim.',
             'Maintain a calm, non-diagnostic educational tone.',
-          ].join('\n'),
+          ].join(' '),
           input: JSON.stringify(compactForTranslation),
           response_format: {
             type: 'text',
@@ -603,7 +666,7 @@ async function startServer() {
         throw new Error('MALFORMED_MODEL_JSON');
       }
 
-      const translatedObj = JSON.parse(rawText) as {
+      let translatedObj: {
         reportTitle?: string;
         patientContextNote?: string;
         parameters?: Array<{
@@ -620,6 +683,12 @@ async function startServer() {
         };
         medicalDisclaimer?: string;
       };
+
+      try {
+        translatedObj = JSON.parse(rawText);
+      } catch {
+        throw new Error('MALFORMED_MODEL_JSON');
+      }
 
       const translatedById = new Map<
         string,
@@ -678,11 +747,35 @@ async function startServer() {
         ),
       };
 
+      setCachedTranslation(transKey, updatedReport);
+      return updatedReport;
+    };
+
+    try {
+      let pending = inFlightTranslations.get(transKey);
+      if (!pending) {
+        pending = runTranslation().finally(() => {
+          inFlightTranslations.delete(transKey);
+        });
+        inFlightTranslations.set(transKey, pending);
+      }
+
+      const updatedReport = await pending;
       res.json({ report: updatedReport });
     } catch (error: unknown) {
-      const classified = classifyGeminiError(error);
-      console.error(`[MediLens] Translate error status=${classified.httpStatus}`);
-      res.status(classified.httpStatus).json({ error: classified.message });
+      const classified = classifyGeminiError(error, targetLanguage);
+      console.error(
+        `[MediLens] Translate error status=${classified.httpStatus} category=${classified.category}`,
+      );
+      if (classified.retryAfterSeconds && classified.httpStatus === 429) {
+        res.setHeader('Retry-After', String(classified.retryAfterSeconds));
+      }
+      res.status(classified.httpStatus).json({
+        error: classified.message,
+        errorCategory: classified.category,
+        rateLimitKind: classified.rateLimitKind,
+        retryAfterSeconds: classified.retryAfterSeconds,
+      });
     }
   });
 
@@ -711,33 +804,43 @@ async function startServer() {
     }
 
     const rawLang = typeof body?.language === 'string' ? body.language : 'en';
-    const language: SupportedLanguage = VALID_LANGUAGES.has(rawLang as SupportedLanguage)
+    const defaultLanguage: SupportedLanguage = VALID_LANGUAGES.has(rawLang as SupportedLanguage)
       ? (rawLang as SupportedLanguage)
       : 'en';
 
+    const qLower = question.toLowerCase();
+    let effectiveLanguage: SupportedLanguage = defaultLanguage;
+    if (/\b(?:in|into|to)\s+(?:[a-z]+\s+)?english\b|ఇంగ్లీష్|ఆంగ్ల|अंग्रेज़ी|अंग्रेजी/i.test(qLower)) {
+      effectiveLanguage = 'en';
+    } else if (/\b(?:in|into|to)\s+(?:[a-z]+\s+)?telugu\b|తెలుగులో|తెలుగు|तेलुगु/i.test(qLower)) {
+      effectiveLanguage = 'te';
+    } else if (/\b(?:in|into|to)\s+(?:[a-z]+\s+)?hindi\b|హిందీలో|హిందీ|हिन्दी|हिंदी/i.test(qLower)) {
+      effectiveLanguage = 'hi';
+    }
+
     const ai = getGeminiClient();
     if (!ai) {
+      const classified = classifyGeminiError({ status: 401 }, effectiveLanguage);
       res.status(503).json({
-        error:
-          'Gemini API key is not configured on the server. Add GEMINI_API_KEY in Settings > Secrets to chat with MediLens AI.',
+        errorCategory: classified.category,
+        error: classified.message,
       });
       return;
     }
 
     const reportContext = {
-      reportTitle: report.reportTitle,
-      labName: report.labName,
-      reportDate: report.reportDate,
-      isSampleDemo: report.isSampleDemo,
-      parameters: report.parameters.map((p) => ({
-        testName: p.testName,
-        measuredValue: p.measuredValue,
-        unit: p.unit,
-        referenceRangeText: p.referenceRangeText,
-        status: p.status,
-        confidence: p.confidence,
+      title: report.reportTitle,
+      lab: report.labName,
+      date: report.reportDate,
+      demo: report.isSampleDemo,
+      params: report.parameters.map((p) => ({
+        n: p.testName,
+        v: p.measuredValue,
+        u: p.unit,
+        r: p.referenceRangeText,
+        s: p.status,
       })),
-      summaryOverview: report.summary.overview,
+      overview: report.summary.overview,
     };
 
     const recentHistory = Array.isArray(body?.history)
@@ -751,37 +854,33 @@ async function startServer() {
                   m.content.trim().length > 0,
               ),
           )
-          .slice(-8)
+          .slice(-6)
       : [];
 
     const systemInstruction = [
-      'You are Ask MediLens AI, a calm, supportive health education assistant.',
-      'Use ONLY the analyzed laboratory report context provided below to answer the user.',
-      'MEDICAL SAFETY RULES (MANDATORY):',
-      '- NEVER diagnose diseases or tell the user they have a specific condition.',
-      '- NEVER prescribe, recommend, or adjust medications, supplements, or dosages.',
-      '- NEVER claim to replace a physician or licensed healthcare provider.',
-      '- Clearly explain that laboratory reference ranges vary between labs and depend on age, sex, medications, and clinical history.',
-      '- If the user asks about something not present in the report, state clearly that it is not included in this report.',
-      '- Encourage discussing any out-of-range or concerning results with a qualified healthcare professional, and suggest helpful questions they can ask their doctor when relevant.',
-      `LANGUAGE RULE: Default response language is ${LANGUAGE_LABELS[language]}. However, if the user explicitly asks in their question to respond in a specific language (e.g., "Explain this in Telugu", "Explain in Hindi", "Explain in simple English"), answer in the language they requested while preserving medical test names, values, and units accurately.`,
-      '',
-      `ANALYZED REPORT CONTEXT (JSON): ${JSON.stringify(reportContext)}`,
+      'You are Ask MediLens AI, a non-diagnostic health education assistant.',
+      'Answer ONLY using the report JSON below. State clearly if a detail is absent.',
+      'Never diagnose, prescribe, or replace a clinician; note lab range variation and advise discussing concerns with a doctor.',
+      `RESPONSE LANGUAGE: ${LANGUAGE_LABELS[effectiveLanguage]}. ${MEDICAL_TRANSLATION_RULES[effectiveLanguage]}`,
+      'Even if the report JSON fields below are in another language, your reply MUST be written strictly in the RESPONSE LANGUAGE specified above.',
+      'Preserve exact test names, numeric values, units, and reference ranges.',
+      `REPORT:${JSON.stringify(reportContext)}`,
     ].join('\n');
 
     const inputTurns = [
       ...recentHistory.map((turn) =>
         turn.role === 'user'
-          ? { type: 'user_input' as const, content: [{ type: 'text' as const, text: turn.content.slice(0, 1500) }] }
-          : { type: 'model_output' as const, content: [{ type: 'text' as const, text: turn.content.slice(0, 2000) }] },
+          ? { type: 'user_input' as const, content: [{ type: 'text' as const, text: turn.content.slice(0, 1200) }] }
+          : { type: 'model_output' as const, content: [{ type: 'text' as const, text: turn.content.slice(0, 1500) }] },
       ),
       { type: 'user_input' as const, content: [{ type: 'text' as const, text: question }] },
     ];
 
     try {
-      const interaction = await withRetry(() =>
+      const modelName = getActiveGeminiModel();
+      const interaction = await withSmartRetry(() =>
         ai.interactions.create({
-          model: 'gemini-4-hydrogen',
+          model: modelName,
           system_instruction: systemInstruction,
           input: inputTurns,
           store: false,
@@ -795,9 +894,19 @@ async function startServer() {
 
       res.json({ reply: answer });
     } catch (error: unknown) {
-      const classified = classifyGeminiError(error);
-      console.error(`[MediLens] Chat error status=${classified.httpStatus}`);
-      res.status(classified.httpStatus).json({ error: classified.message });
+      const classified = classifyGeminiError(error, effectiveLanguage);
+      console.error(
+        `[MediLens] Chat error status=${classified.httpStatus} category=${classified.category}`,
+      );
+      if (classified.retryAfterSeconds && classified.httpStatus === 429) {
+        res.setHeader('Retry-After', String(classified.retryAfterSeconds));
+      }
+      res.status(classified.httpStatus).json({
+        error: classified.message,
+        errorCategory: classified.category,
+        rateLimitKind: classified.rateLimitKind,
+        retryAfterSeconds: classified.retryAfterSeconds,
+      });
     }
   });
 

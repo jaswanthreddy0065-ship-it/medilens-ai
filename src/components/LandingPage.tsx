@@ -7,10 +7,14 @@ import {
   MessageSquareText,
   ShieldCheck,
   Upload,
-  Sparkles,
+  BookOpenText,
   FileCheck2,
+  Menu,
+  X,
 } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
+import { useLanguage } from '../context/LanguageContext';
+import type { SupportedLanguage } from '../types/medical';
 
 interface LandingPageProps {
   onStartAnalyze: () => void;
@@ -18,350 +22,450 @@ interface LandingPageProps {
   onOpenDashboard: () => void;
 }
 
+const LANGUAGE_OPTIONS: Array<{ id: SupportedLanguage; label: string }> = [
+  { id: 'en', label: 'English' },
+  { id: 'te', label: 'తెలుగు' },
+  { id: 'hi', label: 'हिन्दी' },
+];
+
 export function LandingPage({
   onStartAnalyze,
   onLoadDemo,
   onOpenDashboard,
 }: LandingPageProps) {
   const [heroImageFailed, setHeroImageFailed] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { language, setLanguage, t } = useLanguage();
 
   return (
-    <div className="min-h-screen bg-white text-slate-900 flex flex-col">
-      {/* Top Bar: strict 3-zone contract */}
+    <div className="min-h-screen bg-[#F6F9FC] text-[#172B4D] flex flex-col">
+      {/* Top Bar: 3-zone contract */}
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-8">
-          <a href="#top" className="whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 rounded-md">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
+          {/* Zone 1: Brand wordmark */}
+          <a
+            href="#home"
+            className="whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4DA8DA] rounded-md"
+          >
             <BrandLogo />
           </a>
 
-          <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
+          {/* Zone 2: Concise single-line nav links */}
+          <nav className="hidden lg:flex items-center gap-7 text-sm font-medium text-[#718096]">
+            <a
+              href="#home"
+              className="hover:text-[#173B67] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+            >
+              {t.landing.navHome}
+            </a>
             <a
               href="#features"
-              className="hover:text-slate-900 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+              className="hover:text-[#173B67] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
             >
-              Features
+              {t.landing.navFeatures}
             </a>
             <a
               href="#how-it-works"
-              className="hover:text-slate-900 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+              className="hover:text-[#173B67] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
             >
-              How It Works
+              {t.landing.navHowItWorks}
             </a>
             <a
-              href="#safety"
-              className="hover:text-slate-900 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+              href="#about"
+              className="hover:text-[#173B67] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
             >
-              Safety
+              {t.landing.navAbout}
             </a>
+          </nav>
+
+          {/* Zone 3: Language Selector + Primary CTA */}
+          <div className="flex items-center gap-3 shrink-0">
+            <div className="relative flex items-center">
+              <Globe
+                className="w-4 h-4 text-[#718096] absolute left-2.5 pointer-events-none"
+                aria-hidden="true"
+              />
+              <select
+                aria-label={t.common.languageLabel}
+                value={language}
+                onChange={(e) => setLanguage(e.target.value as SupportedLanguage)}
+                className="pl-8 pr-6 py-1.5 text-xs font-semibold text-[#172B4D] bg-[#F6F9FC] border border-slate-200 rounded-lg hover:border-[#4DA8DA] focus:outline-none focus:ring-2 focus:ring-[#4DA8DA] cursor-pointer"
+              >
+                {LANGUAGE_OPTIONS.map((opt) => (
+                  <option key={opt.id} value={opt.id}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
             <button
               type="button"
               onClick={onOpenDashboard}
-              className="hover:text-slate-900 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-[#173B67] hover:bg-[#102A4B] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4DA8DA] focus-visible:ring-offset-2"
             >
-              Dashboard
+              <span>{t.common.getStarted}</span>
+              <ArrowRight className="w-3.5 h-3.5" />
             </button>
-          </nav>
 
-          <div className="flex items-center shrink-0">
             <button
               type="button"
-              onClick={onStartAnalyze}
-              className="px-4 py-2 text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 focus-visible:ring-offset-2"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-label={mobileMenuOpen ? t.common.closeNavigation : t.common.openNavigation}
+              className="lg:hidden p-2 text-[#172B4D] rounded-lg hover:bg-slate-100 cursor-pointer"
             >
-              Analyze My Report
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
         </div>
-      </header>
 
-      <main id="top" className="flex-1">
-        {/* Hero Section */}
-        <section className="max-w-7xl mx-auto px-6 pt-12 pb-16 lg:pt-20 lg:pb-24">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
-            <div className="lg:col-span-6 flex flex-col justify-center">
-              <p className="text-xs font-semibold tracking-wide text-sky-700 mb-4">
-                Laboratory Report Intelligence · English, Telugu & Hindi
-              </p>
-              <h1
-                className="font-bold tracking-tight text-slate-900 leading-[1.08] mb-6"
-                style={{ fontSize: 'clamp(2.25rem, 4vw, 3.5rem)', textWrap: 'balance' }}
+        {/* Mobile Nav Drawer */}
+        {mobileMenuOpen && (
+          <div className="lg:hidden bg-white border-t border-slate-200 px-6 py-4 space-y-3">
+            <div className="flex flex-col gap-2.5 text-sm font-medium text-[#172B4D]">
+              <a
+                href="#home"
+                onClick={() => setMobileMenuOpen(false)}
+                className="py-1.5 hover:text-[#4DA8DA]"
               >
-                Your Medical Reports, Finally Made Simple.
-              </h1>
-              <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl mb-8">
-                Upload laboratory reports in PDF, JPG, or PNG format. MediLens AI extracts test
-                parameters, compares each value against your lab’s printed reference range, builds an
-                interactive visual dashboard, and explains every result in everyday language.
-              </p>
-
-              <div className="flex flex-wrap items-center gap-3.5 mb-6">
-                <button
-                  type="button"
-                  onClick={onStartAnalyze}
-                  className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-sky-600 hover:bg-sky-700 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 focus-visible:ring-offset-2"
-                >
-                  <span>Analyze My Report</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-                <a
-                  href="#features"
-                  className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
-                >
-                  Explore Features
-                </a>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-slate-600 pt-2 border-t border-slate-100">
-                <span>Want to preview without uploading personal records?</span>
-                <button
-                  type="button"
-                  onClick={onLoadDemo}
-                  className="font-semibold text-sky-700 hover:text-sky-800 underline underline-offset-4 cursor-pointer whitespace-nowrap"
-                >
-                  Try Fictional Sample Report
-                </button>
-              </div>
+                {t.landing.navHome}
+              </a>
+              <a
+                href="#features"
+                onClick={() => setMobileMenuOpen(false)}
+                className="py-1.5 hover:text-[#4DA8DA]"
+              >
+                {t.landing.navFeatures}
+              </a>
+              <a
+                href="#how-it-works"
+                onClick={() => setMobileMenuOpen(false)}
+                className="py-1.5 hover:text-[#4DA8DA]"
+              >
+                {t.landing.navHowItWorks}
+              </a>
+              <a
+                href="#about"
+                onClick={() => setMobileMenuOpen(false)}
+                className="py-1.5 hover:text-[#4DA8DA]"
+              >
+                {t.landing.navAbout}
+              </a>
             </div>
-
-            <div className="lg:col-span-6 flex">
-              <div className="w-full rounded-2xl border border-slate-200 bg-slate-50 overflow-hidden flex flex-col">
-                {!heroImageFailed ? (
-                  <img
-                    src="/src/assets/images/hero_medical_clarity_1797516842101.jpg"
-                    alt="Bright modern clinical consultation desk with medical diagnostics and clean laboratory review workspace"
-                    referrerPolicy="no-referrer"
-                    onError={() => setHeroImageFailed(true)}
-                    className="w-full h-64 sm:h-80 lg:h-full object-cover"
-                  />
-                ) : (
-                  <div className="w-full h-64 sm:h-80 lg:h-full bg-gradient-to-br from-slate-100 via-sky-50 to-cyan-50 flex flex-col items-center justify-center p-8 text-center">
-                    <FileCheck2 className="w-12 h-12 text-sky-700 mb-3" />
-                    <p className="font-semibold text-slate-900">Clear Laboratory Insights</p>
-                    <p className="text-sm text-slate-600 mt-1 max-w-xs">
-                      Structured extraction, visual range indicators, and multilingual explanations.
-                    </p>
-                  </div>
-                )}
-              </div>
+            <div className="pt-2 border-t border-slate-100 flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onOpenDashboard();
+                }}
+                className="w-full py-2.5 text-sm font-semibold text-white bg-[#173B67] hover:bg-[#102A4B] rounded-lg cursor-pointer"
+              >
+                {t.common.getStarted}
+              </button>
             </div>
           </div>
+        )}
+      </header>
 
-          {/* Grounded capability strip below hero split */}
-          <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-8 border-t border-slate-200">
-            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-              <p className="text-xs font-medium text-slate-500">Supported Formats</p>
-              <p className="mt-1 text-lg font-semibold text-slate-900 tabular-nums">PDF, JPG, PNG</p>
-              <p className="mt-1 text-xs text-slate-600">Up to 10 MB per report upload</p>
+      <main id="home" className="flex-1">
+        {/* Hero Section */}
+        <section className="bg-white border-b border-slate-200">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-12 pb-14 lg:pt-16 lg:pb-20">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
+              <div className="lg:col-span-6 flex flex-col justify-center">
+                <p className="text-xs font-semibold tracking-wide text-[#4DA8DA] mb-4">
+                  {t.landing.heroKicker}
+                </p>
+
+                <h1
+                  className="font-bold tracking-tight text-[#172B4D] leading-[1.08] mb-5"
+                  style={{ fontSize: 'clamp(2.25rem, 4vw, 3.65rem)', textWrap: 'balance' }}
+                >
+                  {t.landing.heroTitle}
+                </h1>
+
+                <p className="text-base sm:text-lg text-[#718096] leading-relaxed max-w-xl mb-8">
+                  {t.landing.heroSubtitle}
+                </p>
+
+                <div className="flex flex-wrap items-center gap-3.5 mb-6">
+                  <button
+                    type="button"
+                    onClick={onStartAnalyze}
+                    className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#173B67] hover:bg-[#102A4B] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4DA8DA] focus-visible:ring-offset-2"
+                  >
+                    <Upload className="w-4 h-4" />
+                    <span>{t.common.uploadReport}</span>
+                  </button>
+                  <a
+                    href="#features"
+                    className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold text-[#172B4D] bg-[#F6F9FC] hover:bg-slate-200/70 border border-slate-200 rounded-xl transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4DA8DA]"
+                  >
+                    <span>{t.landing.exploreFeatures}</span>
+                  </a>
+                </div>
+
+                {/* Trust & Sample Demo Row */}
+                <div className="pt-5 border-t border-slate-200/80 space-y-2.5">
+                  <div className="flex items-start gap-2 text-xs text-[#718096]">
+                    <ShieldCheck className="w-4 h-4 text-[#20B8C5] shrink-0 mt-0.5" />
+                    <span>{t.landing.trustLine}</span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[#718096]">
+                    <span>{t.landing.demoPrompt}</span>
+                    <button
+                      type="button"
+                      onClick={onLoadDemo}
+                      className="font-semibold text-[#173B67] hover:text-[#4DA8DA] underline underline-offset-4 cursor-pointer whitespace-nowrap"
+                    >
+                      {t.landing.trySampleDemo}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div className="lg:col-span-6 flex">
+                <div className="w-full rounded-2xl border border-slate-200 bg-[#F6F9FC] overflow-hidden flex flex-col">
+                  {!heroImageFailed ? (
+                    <img
+                      src="/src/assets/images/hero_ai_medical_illustration_1797533068734.jpg"
+                      alt={t.landing.heroFallbackTitle}
+                      referrerPolicy="no-referrer"
+                      onError={() => setHeroImageFailed(true)}
+                      className="w-full h-64 sm:h-80 lg:h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-64 sm:h-80 lg:h-full bg-gradient-to-br from-[#F6F9FC] via-sky-50 to-cyan-50 flex flex-col items-center justify-center p-8 text-center">
+                      <FileCheck2 className="w-12 h-12 text-[#173B67] mb-3" />
+                      <p className="font-semibold text-[#172B4D]">{t.landing.heroFallbackTitle}</p>
+                      <p className="text-sm text-[#718096] mt-1 max-w-xs">
+                        {t.landing.heroFallbackSubtitle}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </div>
             </div>
-            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-              <p className="text-xs font-medium text-slate-500">Range Indicators</p>
-              <p className="mt-1 text-lg font-semibold text-slate-900">Within · Above · Below</p>
-              <p className="mt-1 text-xs text-slate-600">Compared strictly to printed lab bounds</p>
-            </div>
-            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-              <p className="text-xs font-medium text-slate-500">Multilingual Access</p>
-              <p className="mt-1 text-lg font-semibold text-slate-900">English · తెలుగు · हिन्दी</p>
-              <p className="mt-1 text-xs text-slate-600">Preserves medical units and numbers</p>
-            </div>
-            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-              <p className="text-xs font-medium text-slate-500">Data Handling</p>
-              <p className="mt-1 text-lg font-semibold text-slate-900">Transient Processing</p>
-              <p className="mt-1 text-xs text-slate-600">No permanent server file storage</p>
+
+            {/* Grounded Capability Strip */}
+            <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-8 border-t border-slate-200">
+              <div className="p-4 rounded-xl bg-[#F6F9FC] border border-slate-200/80">
+                <p className="text-xs font-medium text-[#718096]">{t.landing.stripFormatsLabel}</p>
+                <p className="mt-1 text-lg font-bold text-[#172B4D] tabular-nums">
+                  {t.landing.stripFormatsValue}
+                </p>
+                <p className="mt-1 text-xs text-[#718096]">{t.landing.stripFormatsSub}</p>
+              </div>
+              <div className="p-4 rounded-xl bg-[#F6F9FC] border border-slate-200/80">
+                <p className="text-xs font-medium text-[#718096]">{t.landing.stripRangeLabel}</p>
+                <p className="mt-1 text-lg font-bold text-[#172B4D]">
+                  {t.landing.stripRangeValue}
+                </p>
+                <p className="mt-1 text-xs text-[#718096]">{t.landing.stripRangeSub}</p>
+              </div>
+              <div className="p-4 rounded-xl bg-[#F6F9FC] border border-slate-200/80">
+                <p className="text-xs font-medium text-[#718096]">{t.landing.stripLangLabel}</p>
+                <p className="mt-1 text-lg font-bold text-[#172B4D]">
+                  {t.landing.stripLangValue}
+                </p>
+                <p className="mt-1 text-xs text-[#718096]">{t.landing.stripLangSub}</p>
+              </div>
+              <div className="p-4 rounded-xl bg-[#F6F9FC] border border-slate-200/80">
+                <p className="text-xs font-medium text-[#718096]">{t.landing.stripPrivacyLabel}</p>
+                <p className="mt-1 text-lg font-bold text-[#172B4D]">
+                  {t.landing.stripPrivacyValue}
+                </p>
+                <p className="mt-1 text-xs text-[#718096]">{t.landing.stripPrivacySub}</p>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* Features Section */}
-        <section id="features" className="bg-slate-50 border-y border-slate-200 py-16 lg:py-24">
-          <div className="max-w-7xl mx-auto px-6">
+        {/* Features Section: Asymmetric 5-card Bento Grid */}
+        <section id="features" className="py-16 lg:py-24">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6">
             <div className="max-w-2xl mb-12">
-              <p className="text-xs font-semibold text-sky-700 mb-2">Core Capabilities</p>
-              <h2 className="text-3xl font-bold tracking-tight text-slate-900" style={{ textWrap: 'balance' }}>
-                Built to translate complex laboratory printouts into clarity
+              <p className="text-xs font-semibold text-[#4DA8DA] mb-2">{t.landing.featuresKicker}</p>
+              <h2
+                className="text-3xl font-bold tracking-tight text-[#172B4D]"
+                style={{ textWrap: 'balance' }}
+              >
+                {t.landing.featuresTitle}
               </h2>
-              <p className="mt-3 text-base text-slate-600">
-                Every number is preserved verbatim alongside plain-language education, visual range
-                context, and doctor preparation questions.
+              <p className="mt-3 text-base text-[#718096] leading-relaxed">
+                {t.landing.featuresSubtitle}
               </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-              <div className="md:col-span-7 bg-white rounded-2xl border border-slate-200 p-7 flex flex-col justify-between">
+              <div className="md:col-span-7 bg-white rounded-2xl border border-slate-200 p-7 flex flex-col justify-between transition-all duration-150 hover:border-[#4DA8DA]/70">
                 <div>
-                  <div className="w-10 h-10 rounded-lg bg-sky-50 border border-sky-200 flex items-center justify-center text-sky-700 mb-5">
+                  <div className="w-10 h-10 rounded-xl bg-[#F6F9FC] border border-slate-200 flex items-center justify-center text-[#173B67] mb-5">
                     <FileSearch className="w-5 h-5" />
                   </div>
-                  <h3 className="text-xl font-semibold text-slate-900 mb-2">
-                    01. Accurate AI Parameter Extraction
-                  </h3>
-                  <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                    Upload scanned photos or digital PDFs. Gemini reads test names, measured values,
-                    units, and laboratory reference intervals while explicitly flagging any unclear
-                    or missing lines as unavailable instead of guessing.
+                  <h3 className="text-xl font-bold text-[#172B4D] mb-2">{t.landing.feat1Title}</h3>
+                  <p className="text-sm sm:text-base text-[#718096] leading-relaxed">
+                    {t.landing.feat1Body}
                   </p>
                 </div>
-                <p className="mt-6 text-xs font-medium text-slate-500">
-                  Color-coded & labeled: Within Range (Green) · Above Range (Amber) · Below Range (Blue)
+                <p className="mt-6 pt-4 border-t border-slate-100 text-xs font-medium text-[#718096]">
+                  {t.landing.feat1Foot}
                 </p>
               </div>
 
-              <div className="md:col-span-5 bg-white rounded-2xl border border-slate-200 p-7 flex flex-col justify-between">
+              <div className="md:col-span-5 bg-white rounded-2xl border border-slate-200 p-7 flex flex-col justify-between transition-all duration-150 hover:border-[#20B8C5]/70">
                 <div>
-                  <div className="w-10 h-10 rounded-lg bg-cyan-50 border border-cyan-200 flex items-center justify-center text-cyan-700 mb-5">
-                    <Sparkles className="w-5 h-5" />
+                  <div className="w-10 h-10 rounded-xl bg-[#F6F9FC] border border-slate-200 flex items-center justify-center text-[#20B8C5] mb-5">
+                    <BookOpenText className="w-5 h-5" />
                   </div>
-                  <h3 className="text-xl font-semibold text-slate-900 mb-2">
-                    02. Easy Explanations & Context
-                  </h3>
-                  <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                    Understand what each biomarker actually measures, why hydration, fasting, or lab
-                    methods matter, and what limitations apply to a single test result.
+                  <h3 className="text-xl font-bold text-[#172B4D] mb-2">{t.landing.feat2Title}</h3>
+                  <p className="text-sm sm:text-base text-[#718096] leading-relaxed">
+                    {t.landing.feat2Body}
                   </p>
                 </div>
-                <p className="mt-6 text-xs font-medium text-slate-500">
-                  Non-diagnostic educational guidance
+                <p className="mt-6 pt-4 border-t border-slate-100 text-xs font-medium text-[#718096]">
+                  {t.landing.feat2Foot}
                 </p>
               </div>
 
-              <div className="md:col-span-5 bg-white rounded-2xl border border-slate-200 p-7 flex flex-col justify-between">
+              <div className="md:col-span-4 bg-white rounded-2xl border border-slate-200 p-7 flex flex-col justify-between transition-all duration-150 hover:border-[#4DA8DA]/70">
                 <div>
-                  <div className="w-10 h-10 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-800 mb-5">
+                  <div className="w-10 h-10 rounded-xl bg-[#F6F9FC] border border-slate-200 flex items-center justify-center text-[#4DA8DA] mb-5">
                     <BarChart3 className="w-5 h-5" />
                   </div>
-                  <h3 className="text-xl font-semibold text-slate-900 mb-2">
-                    03. Visual Insights Dashboard
-                  </h3>
-                  <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                    Interactive charts show exactly where numeric values sit relative to laboratory
-                    reference bounds, grouped cleanly with filterable tables and downloadable PDF
-                    summaries.
-                  </p>
+                  <h3 className="text-lg font-bold text-[#172B4D] mb-2">{t.landing.feat3Title}</h3>
+                  <p className="text-sm text-[#718096] leading-relaxed">{t.landing.feat3Body}</p>
                 </div>
-                <p className="mt-6 text-xs font-medium text-slate-500">
-                  Dynamically generated from your uploaded report
+                <p className="mt-6 pt-4 border-t border-slate-100 text-xs font-medium text-[#718096]">
+                  {t.landing.feat3Foot}
                 </p>
               </div>
 
-              <div className="md:col-span-7 bg-white rounded-2xl border border-slate-200 p-7 flex flex-col justify-between">
+              <div className="md:col-span-4 bg-white rounded-2xl border border-slate-200 p-7 flex flex-col justify-between transition-all duration-150 hover:border-[#4DA8DA]/70">
                 <div>
-                  <div className="w-10 h-10 rounded-lg bg-sky-50 border border-sky-200 flex items-center justify-center text-sky-700 mb-5">
+                  <div className="w-10 h-10 rounded-xl bg-[#F6F9FC] border border-slate-200 flex items-center justify-center text-[#173B67] mb-5">
                     <Globe className="w-5 h-5" />
                   </div>
-                  <h3 className="text-xl font-semibold text-slate-900 mb-2">
-                    04. Multilingual Explanations & Ask MediLens AI
-                  </h3>
-                  <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                    Switch explanations seamlessly between English, Telugu (తెలుగు), and Hindi
-                    (हिन्दी) while preserving clinical test names and units. Ask follow-up questions
-                    directly against your analyzed report in the conversational assistant.
-                  </p>
+                  <h3 className="text-lg font-bold text-[#172B4D] mb-2">{t.landing.feat4Title}</h3>
+                  <p className="text-sm text-[#718096] leading-relaxed">{t.landing.feat4Body}</p>
                 </div>
-                <div className="mt-6 flex items-center gap-2 text-xs font-medium text-slate-500">
-                  <MessageSquareText className="w-4 h-4 text-sky-700" />
-                  <span>Grounded strictly in your report parameters</span>
+                <p className="mt-6 pt-4 border-t border-slate-100 text-xs font-medium text-[#718096]">
+                  {t.landing.feat4Foot}
+                </p>
+              </div>
+
+              <div className="md:col-span-4 bg-white rounded-2xl border border-slate-200 p-7 flex flex-col justify-between transition-all duration-150 hover:border-[#20B8C5]/70">
+                <div>
+                  <div className="w-10 h-10 rounded-xl bg-[#F6F9FC] border border-slate-200 flex items-center justify-center text-[#20B8C5] mb-5">
+                    <MessageSquareText className="w-5 h-5" />
+                  </div>
+                  <h3 className="text-lg font-bold text-[#172B4D] mb-2">{t.landing.feat5Title}</h3>
+                  <p className="text-sm text-[#718096] leading-relaxed">{t.landing.feat5Body}</p>
                 </div>
+                <p className="mt-6 pt-4 border-t border-slate-100 text-xs font-medium text-[#718096]">
+                  {t.landing.feat5Foot}
+                </p>
               </div>
             </div>
           </div>
         </section>
 
         {/* How It Works */}
-        <section id="how-it-works" className="max-w-7xl mx-auto px-6 py-16 lg:py-24">
-          <div className="max-w-2xl mb-12">
-            <p className="text-xs font-semibold text-sky-700 mb-2">Workflow</p>
-            <h2 className="text-3xl font-bold tracking-tight text-slate-900" style={{ textWrap: 'balance' }}>
-              How MediLens AI works in three steps
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="border-t-2 border-slate-900 pt-6">
-              <div className="flex items-center gap-2 text-sky-700 font-semibold text-sm mb-3">
-                <Upload className="w-4 h-4" />
-                <span>Step 01</span>
-              </div>
-              <h3 className="text-lg font-semibold text-slate-900 mb-2">Upload Your Lab Report</h3>
-              <p className="text-sm text-slate-600 leading-relaxed">
-                Drag and drop a PDF, JPG, or PNG laboratory report—or load the fictional sample
-                report to explore the workspace first.
-              </p>
+        <section id="how-it-works" className="bg-white border-y border-slate-200 py-16 lg:py-24">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6">
+            <div className="max-w-2xl mb-12">
+              <p className="text-xs font-semibold text-[#4DA8DA] mb-2">{t.landing.howKicker}</p>
+              <h2
+                className="text-3xl font-bold tracking-tight text-[#172B4D]"
+                style={{ textWrap: 'balance' }}
+              >
+                {t.landing.howTitle}
+              </h2>
             </div>
 
-            <div className="border-t-2 border-sky-600 pt-6">
-              <div className="flex items-center gap-2 text-sky-700 font-semibold text-sm mb-3">
-                <BarChart3 className="w-4 h-4" />
-                <span>Step 02</span>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              <div className="border-t-2 border-[#173B67] pt-6">
+                <div className="flex items-center gap-2 text-[#173B67] font-semibold text-sm mb-3">
+                  <Upload className="w-4 h-4" />
+                  <span>{t.landing.step1Label}</span>
+                </div>
+                <h3 className="text-lg font-bold text-[#172B4D] mb-2">{t.landing.step1Title}</h3>
+                <p className="text-sm text-[#718096] leading-relaxed">{t.landing.step1Body}</p>
               </div>
-              <h3 className="text-lg font-semibold text-slate-900 mb-2">
-                Review Visual Insights & Explanations
-              </h3>
-              <p className="text-sm text-slate-600 leading-relaxed">
-                Inspect every extracted test beside its reference range, filter out-of-range values,
-                and read simple explanations in English, Telugu, or Hindi.
-              </p>
-            </div>
 
-            <div className="border-t-2 border-cyan-600 pt-6">
-              <div className="flex items-center gap-2 text-sky-700 font-semibold text-sm mb-3">
-                <MessageSquareText className="w-4 h-4" />
-                <span>Step 03</span>
+              <div className="border-t-2 border-[#4DA8DA] pt-6">
+                <div className="flex items-center gap-2 text-[#4DA8DA] font-semibold text-sm mb-3">
+                  <BarChart3 className="w-4 h-4" />
+                  <span>{t.landing.step2Label}</span>
+                </div>
+                <h3 className="text-lg font-bold text-[#172B4D] mb-2">{t.landing.step2Title}</h3>
+                <p className="text-sm text-[#718096] leading-relaxed">{t.landing.step2Body}</p>
               </div>
-              <h3 className="text-lg font-semibold text-slate-900 mb-2">
-                Ask Questions & Download Summary
-              </h3>
-              <p className="text-sm text-slate-600 leading-relaxed">
-                Chat with Ask MediLens AI to prepare questions for your doctor, then export a
-                clean PDF summary to bring to your appointment.
-              </p>
+
+              <div className="border-t-2 border-[#20B8C5] pt-6">
+                <div className="flex items-center gap-2 text-[#20B8C5] font-semibold text-sm mb-3">
+                  <MessageSquareText className="w-4 h-4" />
+                  <span>{t.landing.step3Label}</span>
+                </div>
+                <h3 className="text-lg font-bold text-[#172B4D] mb-2">{t.landing.step3Title}</h3>
+                <p className="text-sm text-[#718096] leading-relaxed">{t.landing.step3Body}</p>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* Privacy & Medical Safety Section */}
-        <section id="safety" className="bg-slate-900 text-white py-16 lg:py-20">
-          <div className="max-w-7xl mx-auto px-6">
+        {/* About & Privacy / Medical Safety Section */}
+        <section id="about" className="bg-[#173B67] text-white py-16 lg:py-20">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
               <div className="lg:col-span-5">
-                <div className="inline-flex items-center gap-2 text-sky-300 text-sm font-semibold mb-3">
+                <div className="inline-flex items-center gap-2 text-[#4DA8DA] text-sm font-semibold mb-3">
                   <ShieldCheck className="w-5 h-5" />
-                  <span>Privacy & Medical Safety</span>
+                  <span>{t.landing.aboutKicker}</span>
                 </div>
-                <h2 className="text-3xl font-bold tracking-tight text-white mb-4" style={{ textWrap: 'balance' }}>
-                  Built for clarity, never as a substitute for clinical care
+                <h2
+                  className="text-3xl font-bold tracking-tight text-white mb-4"
+                  style={{ textWrap: 'balance', color: '#FFFFFF' }}
+                >
+                  {t.landing.aboutTitle}
                 </h2>
-                <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-                  Medical laboratory documents are sensitive personal records. MediLens AI is
-                  engineered with strict transient processing and conservative clinical boundaries.
+                <p className="text-slate-200 text-sm sm:text-base leading-relaxed">
+                  {t.landing.aboutSubtitle}
                 </p>
               </div>
 
               <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <div className="p-5 rounded-xl bg-slate-800/80 border border-slate-700">
-                  <h3 className="font-semibold text-white mb-1.5">No Permanent Report Storage</h3>
-                  <p className="text-sm text-slate-300 leading-relaxed">
-                    Uploaded files are processed in memory and passed transiently for analysis
-                    without writing personal reports to disk or logging contents.
+                <div className="p-5 rounded-xl bg-white/10 border border-white/15">
+                  <h3 className="font-semibold text-white mb-1.5" style={{ color: '#FFFFFF' }}>
+                    {t.landing.aboutCard1Title}
+                  </h3>
+                  <p className="text-sm text-slate-200 leading-relaxed">
+                    {t.landing.aboutCard1Body}
                   </p>
                 </div>
-                <div className="p-5 rounded-xl bg-slate-800/80 border border-slate-700">
-                  <h3 className="font-semibold text-white mb-1.5">No Medical Diagnoses</h3>
-                  <p className="text-sm text-slate-300 leading-relaxed">
-                    Within, above, or below range indicators compare numbers strictly against
-                    printed lab thresholds—they do not diagnose conditions.
+                <div className="p-5 rounded-xl bg-white/10 border border-white/15">
+                  <h3 className="font-semibold text-white mb-1.5" style={{ color: '#FFFFFF' }}>
+                    {t.landing.aboutCard2Title}
+                  </h3>
+                  <p className="text-sm text-slate-200 leading-relaxed">
+                    {t.landing.aboutCard2Body}
                   </p>
                 </div>
-                <div className="p-5 rounded-xl bg-slate-800/80 border border-slate-700">
-                  <h3 className="font-semibold text-white mb-1.5">No Treatment Advice</h3>
-                  <p className="text-sm text-slate-300 leading-relaxed">
-                    MediLens AI never recommends medications, supplements, or dosage changes. Only
-                    your clinician can interpret labs in full context.
+                <div className="p-5 rounded-xl bg-white/10 border border-white/15">
+                  <h3 className="font-semibold text-white mb-1.5" style={{ color: '#FFFFFF' }}>
+                    {t.landing.aboutCard3Title}
+                  </h3>
+                  <p className="text-sm text-slate-200 leading-relaxed">
+                    {t.landing.aboutCard3Body}
                   </p>
                 </div>
-                <div className="p-5 rounded-xl bg-slate-800/80 border border-slate-700">
-                  <h3 className="font-semibold text-white mb-1.5">Lab Range Variations</h3>
-                  <p className="text-sm text-slate-300 leading-relaxed">
-                    Reference intervals vary across laboratories, testing instruments, age, and
-                    health history. Always review concerning values with a doctor.
+                <div className="p-5 rounded-xl bg-white/10 border border-white/15">
+                  <h3 className="font-semibold text-white mb-1.5" style={{ color: '#FFFFFF' }}>
+                    {t.landing.aboutCard4Title}
+                  </h3>
+                  <p className="text-sm text-slate-200 leading-relaxed">
+                    {t.landing.aboutCard4Body}
                   </p>
                 </div>
               </div>
@@ -372,30 +476,30 @@ export function LandingPage({
 
       {/* Footer */}
       <footer className="bg-white border-t border-slate-200 py-10">
-        <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div>
             <BrandLogo />
-            <p className="mt-2 text-xs text-slate-500 max-w-md">
-              Educational health literacy tool. Not a medical device. Does not diagnose, treat, or
-              replace qualified healthcare professionals.
-            </p>
+            <p className="mt-2 text-xs text-[#718096] max-w-md">{t.landing.footerNote}</p>
           </div>
-          <div className="flex flex-wrap items-center gap-6 text-sm text-slate-600">
-            <a href="#features" className="hover:text-slate-900">
-              Features
+          <div className="flex flex-wrap items-center gap-6 text-sm text-[#718096]">
+            <a href="#home" className="hover:text-[#173B67]">
+              {t.landing.navHome}
             </a>
-            <a href="#how-it-works" className="hover:text-slate-900">
-              How It Works
+            <a href="#features" className="hover:text-[#173B67]">
+              {t.landing.navFeatures}
             </a>
-            <a href="#safety" className="hover:text-slate-900">
-              Privacy & Safety
+            <a href="#how-it-works" className="hover:text-[#173B67]">
+              {t.landing.navHowItWorks}
+            </a>
+            <a href="#about" className="hover:text-[#173B67]">
+              {t.landing.footerSafety}
             </a>
             <button
               type="button"
               onClick={onStartAnalyze}
-              className="font-semibold text-sky-700 hover:text-sky-800 cursor-pointer"
+              className="font-semibold text-[#173B67] hover:text-[#4DA8DA] cursor-pointer"
             >
-              Analyze My Report
+              {t.common.uploadReport}
             </button>
           </div>
         </div>
