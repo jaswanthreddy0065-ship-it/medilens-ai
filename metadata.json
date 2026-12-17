@@ -1,0 +1,6 @@
+{
+  "name": "MediLens AI",
+  "description": "AI-powered medical laboratory report analyzer that explains test results in simple language, highlights out-of-range values, generates visual dashboards, and answers questions in English, Telugu, and Hindi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
