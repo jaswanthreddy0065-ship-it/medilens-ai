@@ -91,11 +91,15 @@ export interface AppTranslations {
   workspace: {
     navOverview: string;
     navAnalyzeReport: string;
+    navHealthResume: string;
+    navPrescriptions: string;
     navMyReports: string;
     navAssistant: string;
     navSettings: string;
     titleOverview: string;
     titleUpload: string;
+    titleHealthResume: string;
+    titlePrescriptions: string;
     titleReports: string;
     titleAnalysis: string;
     titleChat: string;
@@ -273,6 +277,209 @@ export interface AppTranslations {
     sessionEmptyNote: string;
     sessionClearedNotice: string;
   };
+  resume: {
+    headerKicker: string;
+    headerTitle: string;
+    headerSubtitle: string;
+    saveButton: string;
+    savedNotice: string;
+    logVitalsButton: string;
+    loggedNotice: string;
+    clearProfileButton: string;
+    lastUpdatedLabel: string;
+    summaryCardTitle: string;
+    demographicsSectionTitle: string;
+    vitalsSectionTitle: string;
+    clinicalHistorySectionTitle: string;
+    patientNameLabel: string;
+    patientNamePlaceholder: string;
+    ageLabel: string;
+    ageUnit: string;
+    genderLabel: string;
+    genderOptions: {
+      female: string;
+      male: string;
+      other: string;
+      prefer_not_to_say: string;
+    };
+    bloodGroupLabel: string;
+    bloodGroupPlaceholder: string;
+    heightLabel: string;
+    weightLabel: string;
+    spo2Label: string;
+    bpSystolicLabel: string;
+    bpDiastolicLabel: string;
+    bpLabel: string;
+    heartRateLabel: string;
+    temperatureLabel: string;
+    bloodSugarLabel: string;
+    bmiLabel: string;
+    bmiCategories: {
+      underweight: string;
+      normal: string;
+      overweight: string;
+      obese: string;
+      notCalculated: string;
+    };
+    spo2Status: {
+      normal: string;
+      borderline: string;
+      low: string;
+      empty: string;
+    };
+    bpStatus: {
+      normal: string;
+      elevated: string;
+      high: string;
+      low: string;
+      empty: string;
+    };
+    allergiesLabel: string;
+    allergiesPlaceholder: string;
+    chronicConditionsLabel: string;
+    chronicConditionsPlaceholder: string;
+    primaryDoctorLabel: string;
+    primaryDoctorPlaceholder: string;
+    emergencyContactLabel: string;
+    emergencyContactPlaceholder: string;
+    notesLabel: string;
+    notesPlaceholder: string;
+    historyTitle: string;
+    historyEmpty: string;
+    historyNotePlaceholder: string;
+    deleteEntryAria: string;
+    colDate: string;
+    colBp: string;
+    colSpo2: string;
+    colPulse: string;
+    colWeight: string;
+    colTemp: string;
+    colSugar: string;
+    colNote: string;
+    exportPrintHint: string;
+    noValue: string;
+    uploadCardTitle: string;
+    uploadCardSubtitle: string;
+    dropPromptPrefix: string;
+    browseFiles: string;
+    dropHint: string;
+    autoFillButton: string;
+    uploadingButton: string;
+    analyzingButton: string;
+    autoFillSuccessHeading: string;
+    autoFillSuccessBody: (count: number) => string;
+    autoFillFromDocNotice: string;
+    uploadErrorHeading: string;
+    errNoProfileFields: string;
+  };
+  medications: {
+    headerKicker: string;
+    headerTitle: string;
+    headerSubtitle: string;
+    uploadCardTitle: string;
+    uploadCardSubtitle: string;
+    dropPromptPrefix: string;
+    browseFiles: string;
+    dropHint: string;
+    trySampleRx: string;
+    analyzeRxButton: string;
+    uploadingRx: string;
+    analyzingRx: string;
+    rxSuccessHeading: string;
+    rxSuccessBody: string;
+    rxErrorHeading: string;
+    extractedTitle: string;
+    clinicLabel: string;
+    dateLabel: string;
+    focusLabel: string;
+    adviceTitle: string;
+    applyToTimetable: string;
+    appliedNotice: string;
+    addManualButton: string;
+    todayScheduleTitle: string;
+    todayProgressLabel: (taken: number, total: number) => string;
+    nextDoseLabel: string;
+    noDosesScheduled: string;
+    noDosesBody: string;
+    activeMedsTitle: string;
+    activeMedsEmpty: string;
+    alertsBarTitle: string;
+    alertsToggleLabel: string;
+    soundToggleLabel: string;
+    testSoundButton: string;
+    browserNotifEnable: string;
+    browserNotifEnabled: string;
+    browserNotifUnsupported: string;
+    bannerDueTitle: (count: number) => string;
+    bannerDueSingle: (name: string, dosage: string, time: string) => string;
+    bannerOpenTimetable: string;
+    markTaken: string;
+    snooze15: string;
+    skipDose: string;
+    undoAction: string;
+    pausedBadge: string;
+    activeBadge: string;
+    pauseMed: string;
+    resumeMed: string;
+    editMed: string;
+    deleteMed: string;
+    saveMedButton: string;
+    cancelButton: string;
+    daysSuffix: string;
+    ongoingLabel: string;
+    periods: {
+      morning: string;
+      afternoon: string;
+      evening: string;
+      night: string;
+    };
+    dueStates: {
+      taken: string;
+      skipped: string;
+      snoozed: string;
+      due_now: string;
+      missed_today: string;
+      upcoming: string;
+    };
+    forms: {
+      tablet: string;
+      capsule: string;
+      syrup: string;
+      injection: string;
+      drops: string;
+      inhaler: string;
+      ointment: string;
+      other: string;
+    };
+    mealTimings: {
+      before_food: string;
+      after_food: string;
+      with_food: string;
+      bedtime: string;
+      empty_stomach: string;
+      anytime: string;
+    };
+    formFields: {
+      modalAddTitle: string;
+      modalEditTitle: string;
+      name: string;
+      namePlaceholder: string;
+      dosage: string;
+      dosagePlaceholder: string;
+      form: string;
+      frequency: string;
+      frequencyPlaceholder: string;
+      scheduleTimes: string;
+      addTime: string;
+      mealTiming: string;
+      durationDays: string;
+      durationPlaceholder: string;
+      purpose: string;
+      purposePlaceholder: string;
+      instructions: string;
+      instructionsPlaceholder: string;
+    };
+  };
   errors: {
     temporary_rate_limit: string;
     daily_quota_exhausted: string;
@@ -395,11 +602,15 @@ export const TRANSLATIONS: Record<SupportedLanguage, AppTranslations> = {
     workspace: {
       navOverview: 'Overview',
       navAnalyzeReport: 'Analyze Report',
+      navHealthResume: 'Health Resume',
+      navPrescriptions: 'Prescriptions & Pills',
       navMyReports: 'My Reports',
       navAssistant: 'AI Assistant',
       navSettings: 'Settings',
       titleOverview: 'Overview',
       titleUpload: 'Analyze Report',
+      titleHealthResume: 'Patient Health Resume',
+      titlePrescriptions: 'Prescriptions & Pill Timetable',
       titleReports: 'My Reports',
       titleAnalysis: 'Analysis Dashboard',
       titleChat: 'AI Assistant',
@@ -614,6 +825,215 @@ export const TRANSLATIONS: Record<SupportedLanguage, AppTranslations> = {
       sessionEmptyNote: 'No active reports or chat history in memory right now.',
       sessionClearedNotice: 'Active session data has been cleared from browser memory.',
     },
+    resume: {
+      headerKicker: 'Personal Clinical Summary',
+      headerTitle: 'Patient Health Resume & Vitals',
+      headerSubtitle:
+        'Maintain a clean medical resume with your age, gender, SpO₂, blood pressure, BMI, allergies, and daily vital check-in history.',
+      saveButton: 'Save Health Resume',
+      savedNotice: 'Health resume saved locally on this device.',
+      logVitalsButton: 'Log Vitals Check-In',
+      loggedNotice: 'Vitals snapshot added to your check-in history.',
+      clearProfileButton: 'Reset Profile',
+      lastUpdatedLabel: 'Last updated',
+      summaryCardTitle: 'Clinical Health Resume Card',
+      demographicsSectionTitle: 'Demographics & Baseline',
+      vitalsSectionTitle: 'Current Vital Signs',
+      clinicalHistorySectionTitle: 'Allergies, Conditions & Care Team',
+      patientNameLabel: 'Name or Initials (Optional)',
+      patientNamePlaceholder: 'e.g., A. Sharma',
+      ageLabel: 'Age',
+      ageUnit: 'yrs',
+      genderLabel: 'Gender',
+      genderOptions: {
+        female: 'Female',
+        male: 'Male',
+        other: 'Other',
+        prefer_not_to_say: 'Prefer not to say',
+      },
+      bloodGroupLabel: 'Blood Group',
+      bloodGroupPlaceholder: 'Select blood group',
+      heightLabel: 'Height (cm)',
+      weightLabel: 'Weight (kg)',
+      spo2Label: 'Blood Oxygen (SpO₂ %)',
+      bpSystolicLabel: 'BP Systolic (mmHg)',
+      bpDiastolicLabel: 'BP Diastolic (mmHg)',
+      bpLabel: 'Blood Pressure',
+      heartRateLabel: 'Resting Pulse (BPM)',
+      temperatureLabel: 'Temperature (°C)',
+      bloodSugarLabel: 'Blood Sugar (mg/dL)',
+      bmiLabel: 'Body Mass Index (BMI)',
+      bmiCategories: {
+        underweight: 'Underweight',
+        normal: 'Healthy Range',
+        overweight: 'Overweight',
+        obese: 'Elevated BMI',
+        notCalculated: 'Enter height & weight',
+      },
+      spo2Status: {
+        normal: 'Normal (95–100%)',
+        borderline: 'Borderline (92–94%)',
+        low: 'Low (<92%) — Seek care',
+        empty: 'Not entered',
+      },
+      bpStatus: {
+        normal: 'Normal (<120/80)',
+        elevated: 'Elevated',
+        high: 'High Reading',
+        low: 'Low Reading',
+        empty: 'Not entered',
+      },
+      allergiesLabel: 'Known Allergies',
+      allergiesPlaceholder: 'e.g., Penicillin, Sulfa drugs, Peanuts, or None known',
+      chronicConditionsLabel: 'Ongoing Conditions & History',
+      chronicConditionsPlaceholder: 'e.g., Type 2 Diabetes, Mild Asthma, Hypothyroidism',
+      primaryDoctorLabel: 'Primary Doctor / Clinic',
+      primaryDoctorPlaceholder: 'e.g., Dr. Rao · City Care Clinic',
+      emergencyContactLabel: 'Emergency Contact',
+      emergencyContactPlaceholder: 'e.g., Family Member · +91-98XXX-XXXXX',
+      notesLabel: 'Additional Health Notes',
+      notesPlaceholder: 'Recent symptoms, surgery history, or notes for your doctor...',
+      historyTitle: 'Vitals Check-In Log',
+      historyEmpty: 'No vital check-ins logged yet. Enter your vitals above and click "Log Vitals Check-In".',
+      historyNotePlaceholder: 'Optional check-in note (e.g., Morning resting reading)',
+      deleteEntryAria: 'Delete vitals entry',
+      colDate: 'Recorded',
+      colBp: 'BP (mmHg)',
+      colSpo2: 'SpO₂',
+      colPulse: 'Pulse',
+      colWeight: 'Weight',
+      colTemp: 'Temp',
+      colSugar: 'Sugar',
+      colNote: 'Note',
+      exportPrintHint: 'Saved privately in your browser for quick sharing during appointments.',
+      noValue: '—',
+      uploadCardTitle: 'Upload Health Resume to Auto-Fill Demographics & Vitals',
+      uploadCardSubtitle:
+        'PDF, JPG, or PNG health summary, discharge card, or intake form · AI auto-fills age, gender, blood group, weight, SpO₂, BP & clinical history',
+      dropPromptPrefix: 'Drag and drop your health resume or medical summary here, or',
+      browseFiles: 'browse files',
+      dropHint: 'Supports PDF, JPG, PNG, and WEBP · Existing demographics update automatically',
+      autoFillButton: 'Scan & Auto-Fill Profile',
+      uploadingButton: 'Uploading...',
+      analyzingButton: 'Extracting Profile...',
+      autoFillSuccessHeading: 'Demographics & baseline vitals auto-filled',
+      autoFillSuccessBody: (count) =>
+        `${count} fields were extracted from your uploaded document and saved to your Health Resume.`,
+      autoFillFromDocNotice:
+        'Demographic and baseline vital details found in your uploaded medical document were automatically merged into your Health Resume.',
+      uploadErrorHeading: 'Unable to read health resume',
+      errNoProfileFields:
+        'No readable demographic or vital sign fields were detected in this file. Please upload a clearer document.',
+    },
+    medications: {
+      headerKicker: 'Prescription Intelligence & Reminders',
+      headerTitle: 'Doctor Prescriptions & Pill Timetable',
+      headerSubtitle:
+        'Upload your doctor’s prescription in PDF, JPG, or PNG format to extract every medicine, organize your daily pill timetable, and receive timely dose alerts.',
+      uploadCardTitle: 'Upload Doctor Prescription',
+      uploadCardSubtitle: 'PDF, JPG, or PNG prescriptions · AI extracts pill names, doses, timing & meal rules',
+      dropPromptPrefix: 'Drag and drop your prescription photo or PDF here, or',
+      browseFiles: 'browse files',
+      dropHint: 'Clear prescription photos, scans, or digital PDFs',
+      trySampleRx: 'Load Sample Prescription',
+      analyzeRxButton: 'Extract Medicines & Build Timetable',
+      uploadingRx: 'Uploading...',
+      analyzingRx: 'Reading Prescription...',
+      rxSuccessHeading: 'Prescription extracted',
+      rxSuccessBody: 'Medications and daily timetable are ready below.',
+      rxErrorHeading: 'Unable to extract prescription',
+      extractedTitle: 'Latest Extracted Prescription',
+      clinicLabel: 'Clinic / Specialty',
+      dateLabel: 'Prescription Date',
+      focusLabel: 'Prescription Focus',
+      adviceTitle: 'Doctor Instructions & General Advice',
+      applyToTimetable: 'Add All to My Pill Timetable',
+      appliedNotice: 'Medicines added to your daily timetable and reminder alerts.',
+      addManualButton: 'Add Medicine Manually',
+      todayScheduleTitle: 'Today’s Pill Timetable',
+      todayProgressLabel: (taken, total) => `${taken} of ${total} doses taken today`,
+      nextDoseLabel: 'Next scheduled dose',
+      noDosesScheduled: 'Your pill timetable is empty',
+      noDosesBody: 'Upload a doctor’s prescription above, load the sample prescription, or add a medicine manually to start receiving dose reminders.',
+      activeMedsTitle: 'All Prescribed & Scheduled Medicines',
+      activeMedsEmpty: 'No medicines in your timetable yet.',
+      alertsBarTitle: 'Pill Reminder Alerts',
+      alertsToggleLabel: 'In-App Pill Alerts',
+      soundToggleLabel: 'Reminder Sound Chime',
+      testSoundButton: 'Test Chime',
+      browserNotifEnable: 'Enable Browser Alerts',
+      browserNotifEnabled: 'Browser Alerts On',
+      browserNotifUnsupported: 'Browser notifications unavailable in this frame',
+      bannerDueTitle: (count) => (count === 1 ? 'Pill Reminder: Dose Due Now' : `Pill Reminder: ${count} Doses Due Now`),
+      bannerDueSingle: (name, dosage, time) => `${name} (${dosage}) scheduled for ${time}`,
+      bannerOpenTimetable: 'Open Timetable',
+      markTaken: 'Mark Taken',
+      snooze15: 'Snooze 15m',
+      skipDose: 'Skip',
+      undoAction: 'Undo',
+      pausedBadge: 'Paused',
+      activeBadge: 'Active',
+      pauseMed: 'Pause',
+      resumeMed: 'Resume',
+      editMed: 'Edit',
+      deleteMed: 'Delete',
+      saveMedButton: 'Save Medicine',
+      cancelButton: 'Cancel',
+      daysSuffix: 'days',
+      ongoingLabel: 'Ongoing',
+      periods: {
+        morning: 'Morning (05:00 – 11:59)',
+        afternoon: 'Afternoon (12:00 – 16:59)',
+        evening: 'Evening (17:00 – 20:59)',
+        night: 'Night / Bedtime (21:00 – 04:59)',
+      },
+      dueStates: {
+        taken: 'Taken',
+        skipped: 'Skipped',
+        snoozed: 'Snoozed',
+        due_now: 'Due Now',
+        missed_today: 'Missed Window',
+        upcoming: 'Upcoming',
+      },
+      forms: {
+        tablet: 'Tablet',
+        capsule: 'Capsule',
+        syrup: 'Syrup',
+        injection: 'Injection',
+        drops: 'Drops',
+        inhaler: 'Inhaler',
+        ointment: 'Ointment',
+        other: 'Other',
+      },
+      mealTimings: {
+        before_food: 'Before Food',
+        after_food: 'After Food',
+        with_food: 'With Food',
+        bedtime: 'At Bedtime',
+        empty_stomach: 'Empty Stomach',
+        anytime: 'Anytime',
+      },
+      formFields: {
+        modalAddTitle: 'Add Medicine to Timetable',
+        modalEditTitle: 'Edit Medicine Schedule',
+        name: 'Medicine Name',
+        namePlaceholder: 'e.g., Metformin or Paracetamol',
+        dosage: 'Dosage / Strength',
+        dosagePlaceholder: 'e.g., 500 mg (1 Tablet)',
+        form: 'Form',
+        frequency: 'Frequency Note',
+        frequencyPlaceholder: 'e.g., Twice daily (1-0-1)',
+        scheduleTimes: 'Reminder Times (24h)',
+        addTime: 'Add Time',
+        mealTiming: 'Meal Timing',
+        durationDays: 'Duration (Days, optional)',
+        durationPlaceholder: 'e.g., 7 (leave blank if ongoing)',
+        purpose: 'Purpose / What it helps with',
+        purposePlaceholder: 'e.g., Blood sugar control or fever relief',
+        instructions: 'Special Instructions',
+        instructionsPlaceholder: 'e.g., Take with a full glass of water',
+      },
+    },
     errors: {
       temporary_rate_limit: 'Temporary rate limit reached. Please wait a moment and retry.',
       daily_quota_exhausted: 'Daily API quota has been reached. Please try again later.',
@@ -623,7 +1043,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, AppTranslations> = {
       no_lab_parameters:
         'No readable laboratory test parameters were detected in this file. Please upload a clearer PDF, JPG, or PNG image.',
       malformed_response:
-        'The AI response could not be validated into structured lab parameters. Please try again.',
+        'The AI response could not be validated into structured medical data. Please try again with a clearer image or PDF.',
       unknown_upstream: 'Unable to complete the AI request right now. Please retry in a moment.',
     },
   },
@@ -736,11 +1156,15 @@ export const TRANSLATIONS: Record<SupportedLanguage, AppTranslations> = {
     workspace: {
       navOverview: 'సారాంశం',
       navAnalyzeReport: 'నివేదిక విశ్లేషణ',
+      navHealthResume: 'హెల్త్ రెజ్యూమ్',
+      navPrescriptions: 'ప్రిస్క్రిప్షన్ & మందులు',
       navMyReports: 'నా నివేదికలు',
       navAssistant: 'AI సహాయకుడు',
       navSettings: 'సెట్టింగ్స్',
       titleOverview: 'సారాంశం',
       titleUpload: 'నివేదిక విశ్లేషణ',
+      titleHealthResume: 'రోగి హెల్త్ రెజ్యూమ్',
+      titlePrescriptions: 'ప్రిస్క్రిప్షన్ & మందుల టైమ్‌టేబుల్',
       titleReports: 'నా నివేదికలు',
       titleAnalysis: 'విశ్లేషణ డ్యాష్‌బోర్డ్',
       titleChat: 'AI సహాయకుడు',
@@ -956,6 +1380,215 @@ export const TRANSLATIONS: Record<SupportedLanguage, AppTranslations> = {
       sessionEmptyNote: 'ప్రస్తుతం మెమరీలో యాక్టివ్ నివేదికలు లేదా చాట్ చరిత్ర లేదు.',
       sessionClearedNotice: 'యాక్టివ్ సెషన్ డేటా బ్రౌజర్ మెమరీ నుండి తొలగించబడింది.',
     },
+    resume: {
+      headerKicker: 'వ్యక్తిగత వైద్య సారాంశం',
+      headerTitle: 'రోగి హెల్త్ రెజ్యూమ్ & వైటల్స్',
+      headerSubtitle:
+        'మీ వయస్సు, లింగం, రక్త ఆక్సిజన్ (SpO₂), రక్తపోటు (BP), బరువు, BMI, అలర్జీలు మరియు రోజువారీ వైటల్స్ చరిత్రను ఒకే చోట నమోదు చేసి నిర్వహించండి.',
+      saveButton: 'హెల్త్ రెజ్యూమ్ సేవ్ చేయండి',
+      savedNotice: 'హెల్త్ రెజ్యూమ్ ఈ డివైస్‌లో సురక్షితంగా సేవ్ చేయబడింది.',
+      logVitalsButton: 'వైటల్స్ చెక్-ఇన్ నమోదు చేయండి',
+      loggedNotice: 'ప్రస్తుత వైటల్స్ మీ చెక్-ఇన్ చరిత్రకు జోడించబడ్డాయి.',
+      clearProfileButton: 'ప్రొఫైల్ రీసెట్',
+      lastUpdatedLabel: 'చివరిగా నవీకరించబడింది',
+      summaryCardTitle: 'క్లినికల్ హెల్త్ రెజ్యూమ్ కార్డ్',
+      demographicsSectionTitle: 'ప్రాథమిక వ్యక్తిగత వివరాలు',
+      vitalsSectionTitle: 'ప్రస్తుత ఆరోగ్య కొలతలు (వైటల్స్)',
+      clinicalHistorySectionTitle: 'అలర్జీలు, దీర్ఘకాలిక సమస్యలు & సంప్రదింపు వివరాలు',
+      patientNameLabel: 'పేరు లేదా ఇనీషియల్స్ (ఐచ్ఛికం)',
+      patientNamePlaceholder: 'ఉదా., ఆర్. కుమార్',
+      ageLabel: 'వయస్సు',
+      ageUnit: 'సం.',
+      genderLabel: 'లింగం',
+      genderOptions: {
+        female: 'స్త్రీ',
+        male: 'పురుషుడు',
+        other: 'ఇతరులు',
+        prefer_not_to_say: 'చెప్పదలచుకోలేదు',
+      },
+      bloodGroupLabel: 'రక్త గ్రూప్',
+      bloodGroupPlaceholder: 'రక్త గ్రూప్ ఎంచుకోండి',
+      heightLabel: 'ఎత్తు (cm)',
+      weightLabel: 'బరువు (kg)',
+      spo2Label: 'రక్తంలో ఆక్సిజన్ (SpO₂ %)',
+      bpSystolicLabel: 'BP సిస్టోలిక్ (పై సంఖ్య mmHg)',
+      bpDiastolicLabel: 'BP డయాస్టోలిక్ (కింది సంఖ్య mmHg)',
+      bpLabel: 'రక్తపోటు (BP)',
+      heartRateLabel: 'నాడి వేగం (BPM)',
+      temperatureLabel: 'శరీర ఉష్ణోగ్రత (°C)',
+      bloodSugarLabel: 'బ్లడ్ షుగర్ (mg/dL)',
+      bmiLabel: 'శరీర ద్రవ్యరాశి సూచిక (BMI)',
+      bmiCategories: {
+        underweight: 'తక్కువ బరువు',
+        normal: 'ఆరోగ్యకర పరిధి',
+        overweight: 'అధిక బరువు',
+        obese: 'ఎక్కువ BMI',
+        notCalculated: 'ఎత్తు మరియు బరువు నమోదు చేయండి',
+      },
+      spo2Status: {
+        normal: 'సాధారణం (95–100%)',
+        borderline: 'కొద్దిగా తక్కువ (92–94%)',
+        low: 'తక్కువ (<92%) — వైద్యుడిని సంప్రదించండి',
+        empty: 'నమోదు చేయలేదు',
+      },
+      bpStatus: {
+        normal: 'సాధారణం (<120/80)',
+        elevated: 'కొద్దిగా ఎక్కువ',
+        high: 'అధిక రక్తపోటు',
+        low: 'తక్కువ రక్తపోటు',
+        empty: 'నమోదు చేయలేదు',
+      },
+      allergiesLabel: 'తెలిసిన అలర్జీలు',
+      allergiesPlaceholder: 'ఉదా., పెనిసిలిన్, దుమ్ము, వేరుశనగ లేదా ఏవీ లేవు',
+      chronicConditionsLabel: 'దీర్ఘకాలిక ఆరోగ్య పరిస్థితులు',
+      chronicConditionsPlaceholder: 'ఉదా., డయాబెటిస్, ఆస్తమా, థైరాయిడ్',
+      primaryDoctorLabel: 'ప్రధాన డాక్టర్ / క్లినిక్',
+      primaryDoctorPlaceholder: 'ఉదా., డా. రావు · సిటీ కేర్ క్లినిక్',
+      emergencyContactLabel: 'అత్యవసర సంప్రదింపు నంబర్',
+      emergencyContactPlaceholder: 'ఉదా., కుటుంబ సభ్యులు · +91-98XXX-XXXXX',
+      notesLabel: 'అదనపు ఆరోగ్య గమనికలు',
+      notesPlaceholder: 'ఇటీవలి లక్షణాలు లేదా డాక్టర్‌కు చెప్పాల్సిన వివరాలు...',
+      historyTitle: 'వైటల్స్ చెక్-ఇన్ లాగ్',
+      historyEmpty: 'ఇంకా వైటల్స్ నమోదు కాలేదు. పై భాగంలో విలువలు వేసి "వైటల్స్ చెక్-ఇన్ నమోదు చేయండి" నొక్కండి.',
+      historyNotePlaceholder: 'ఐచ్ఛిక గమనిక (ఉదా., ఉదయం విశ్రాంతి రీడింగ్)',
+      deleteEntryAria: 'వైటల్స్ ఎంట్రీ తొలగించు',
+      colDate: 'నమోదు సమయం',
+      colBp: 'BP (mmHg)',
+      colSpo2: 'SpO₂',
+      colPulse: 'నాడి',
+      colWeight: 'బరువు',
+      colTemp: 'ఉష్ణోగ్రత',
+      colSugar: 'షుగర్',
+      colNote: 'గమనిక',
+      exportPrintHint: 'డాక్టర్ అపాయింట్‌మెంట్‌లలో చూపడానికి మీ బ్రౌజర్‌లో గోప్యంగా సేవ్ చేయబడుతుంది.',
+      noValue: '—',
+      uploadCardTitle: 'వివరాలను ఆటో-ఫిల్ చేయడానికి హెల్త్ రెజ్యూమే అప్‌లోడ్ చేయండి',
+      uploadCardSubtitle:
+        'PDF, JPG లేదా PNG ఆరోగ్య సారాంశం లేదా డిశ్చార్జ్ కార్డ్ · AI వయస్సు, లింగం, రక్త గ్రూపు, బరువు, SpO₂, BP మొదలైనవి ఆటో-ఫిల్ చేస్తుంది',
+      dropPromptPrefix: 'మీ హెల్త్ రెజ్యూమే లేదా మెడికల్ సమ్మరీని ఇక్కడ డ్రాగ్ చేయండి, లేదా',
+      browseFiles: 'ఫైల్ ఎంచుకోండి',
+      dropHint: 'PDF, JPG, PNG, WEBP ఫైల్స్ · వివరాలు ఆటోమేటిక్‌గా ఫారమ్‌లో నింపబడతాయి',
+      autoFillButton: 'స్కాన్ చేసి ప్రొఫైల్ ఆటో-ఫిల్ చేయి',
+      uploadingButton: 'అప్‌లోడ్ అవుతోంది...',
+      analyzingButton: 'వివరాలు సేకరిస్తోంది...',
+      autoFillSuccessHeading: 'జనాభా వివరాలు & ప్రాథమిక వైటల్స్ ఆటో-ఫిల్ అయ్యాయి',
+      autoFillSuccessBody: (count) =>
+        `మీ అప్‌లోడ్ చేసిన పత్రం నుండి ${count} వివరాలు సేకరించి మీ హెల్త్ రెజ్యూమేలో సేవ్ చేయబడ్డాయి.`,
+      autoFillFromDocNotice:
+        'మీరు అప్‌లోడ్ చేసిన మెడికల్ రిపోర్ట్ లేదా ప్రిస్క్రిప్షన్ నుండి లభించిన జనాభా & వైటల్ వివరాలు మీ హెల్త్ రెజ్యూమేలో ఆటోమేటిక్‌గా జతచేయబడ్డాయి.',
+      uploadErrorHeading: 'హెల్త్ రెజ్యూమే చదవలేకపోయాము',
+      errNoProfileFields:
+        'ఈ ఫైల్‌లో చదవగలిగే ఆరోగ్య ప్రొఫైల్ లేదా వైటల్ వివరాలు కనిపించలేదు. దయచేసి స్పష్టమైన పత్రాన్ని అప్‌లోడ్ చేయండి.',
+    },
+    medications: {
+      headerKicker: 'ప్రిస్క్రిప్షన్ విశ్లేషణ & రిమైండర్లు',
+      headerTitle: 'డాక్టర్ ప్రిస్క్రిప్షన్ & మందుల టైమ్‌టేబుల్',
+      headerSubtitle:
+        'PDF, JPG లేదా PNG లో డాక్టర్ ప్రిస్క్రిప్షన్ అప్‌లోడ్ చేయండి. AI ప్రతి మందు పేరు, మోతాదు మరియు ఆహార నియమాలను సేకరించి సమయానికి అలర్ట్‌లు ఇస్తుంది.',
+      uploadCardTitle: 'డాక్టర్ ప్రిస్క్రిప్షన్ అప్‌లోడ్ చేయండి',
+      uploadCardSubtitle: 'PDF, JPG లేదా PNG ప్రిస్క్రిప్షన్లు · AI మందుల జాబితా, సమయాలు & సూచనలను సేకరిస్తుంది',
+      dropPromptPrefix: 'ప్రిస్క్రిప్షన్ ఫోటో లేదా PDF ఇక్కడ డ్రాగ్ చేసి వదలండి, లేదా',
+      browseFiles: 'ఫైల్ ఎంచుకోండి',
+      dropHint: 'స్పష్టమైన ప్రిస్క్రిప్షన్ ఫోటోలు, స్కాన్లు లేదా PDFలు',
+      trySampleRx: 'నమూనా ప్రిస్క్రిప్షన్ చూడండి',
+      analyzeRxButton: 'మందులను సేకరించి టైమ్‌టేబుల్ తయారు చేయి',
+      uploadingRx: 'అప్‌లోడ్ అవుతోంది...',
+      analyzingRx: 'ప్రిస్క్రిప్షన్ చదువుతోంది...',
+      rxSuccessHeading: 'ప్రిస్క్రిప్షన్ సేకరించబడింది',
+      rxSuccessBody: 'మందుల వివరాలు మరియు రోజువారీ టైమ్‌టేబుల్ క్రింద సిద్ధంగా ఉన్నాయి.',
+      rxErrorHeading: 'ప్రిస్క్రిప్షన్ చదవలేకపోయాము',
+      extractedTitle: 'తాజా సేకరించిన ప్రిస్క్రిప్షన్',
+      clinicLabel: 'క్లినిక్ / విభాగం',
+      dateLabel: 'ప్రిస్క్రిప్షన్ తేదీ',
+      focusLabel: 'చికిత్స అంశం',
+      adviceTitle: 'డాక్టర్ సూచనలు & సాధారణ సలహాలు',
+      applyToTimetable: 'అన్నింటినీ నా మందుల టైమ్‌టేబుల్‌లో చేర్చు',
+      appliedNotice: 'మందులు మీ రోజువారీ టైమ్‌టేబుల్ మరియు రిమైండర్ అలర్ట్‌లలో చేర్చబడ్డాయి.',
+      addManualButton: 'మందును స్వయంగా చేర్చు',
+      todayScheduleTitle: 'నేటి మందుల టైమ్‌టేబుల్',
+      todayProgressLabel: (taken, total) => `ఈరోజు ${total} డోసులలో ${taken} తీసుకున్నారు`,
+      nextDoseLabel: 'తదుపరి మందు సమయం',
+      noDosesScheduled: 'మీ మందుల టైమ్‌టేబుల్ ఖాళీగా ఉంది',
+      noDosesBody: 'రిమైండర్లు పొందడానికి పైన డాక్టర్ ప్రిస్క్రిప్షన్ అప్‌లోడ్ చేయండి, నమూనా ప్రిస్క్రిప్షన్ లోడ్ చేయండి లేదా స్వయంగా మందు చేర్చండి.',
+      activeMedsTitle: 'సక్రియంగా ఉన్న అన్ని మందులు',
+      activeMedsEmpty: 'టైమ్‌టేబుల్‌లో ఇంకా మందులు లేవు.',
+      alertsBarTitle: 'మందుల రిమైండర్ అలర్ట్‌లు',
+      alertsToggleLabel: 'యాప్‌లో మందుల అలర్ట్‌లు',
+      soundToggleLabel: 'రిమైండర్ శబ్దం (చైమ్)',
+      testSoundButton: 'శబ్దం పరీక్షించు',
+      browserNotifEnable: 'బ్రౌజర్ నోటిఫికేషన్లు ఆన్ చేయి',
+      browserNotifEnabled: 'బ్రౌజర్ నోటిఫికేషన్లు ఆన్ ఉన్నాయి',
+      browserNotifUnsupported: 'ఈ విండోలో బ్రౌజర్ నోటిఫికేషన్లు అందుబాటులో లేవు',
+      bannerDueTitle: (count) => (count === 1 ? 'మందుల రిమైండర్: మందు వేసుకునే సమయం అయింది' : `మందుల రిమైండర్: ${count} మందులు వేసుకునే సమయం అయింది`),
+      bannerDueSingle: (name, dosage, time) => `${name} (${dosage}) — సమయం ${time}`,
+      bannerOpenTimetable: 'టైమ్‌టేబుల్ తెరవండి',
+      markTaken: 'తీసుకున్నాను',
+      snooze15: '15 ని. ఆపు',
+      skipDose: 'వదిలివేయి',
+      undoAction: 'రద్దు చేయి',
+      pausedBadge: 'నిలిపివేయబడింది',
+      activeBadge: 'సక్రియం',
+      pauseMed: 'ఆపు',
+      resumeMed: 'పునఃప్రారంభించు',
+      editMed: 'సవరించు',
+      deleteMed: 'తొలగించు',
+      saveMedButton: 'మందు సేవ్ చేయి',
+      cancelButton: 'రద్దు',
+      daysSuffix: 'రోజులు',
+      ongoingLabel: 'కొనసాగుతున్నది',
+      periods: {
+        morning: 'ఉదయం (05:00 – 11:59)',
+        afternoon: 'మధ్యాహ్నం (12:00 – 16:59)',
+        evening: 'సాయంత్రం (17:00 – 20:59)',
+        night: 'రాత్రి / నిద్రవేళ (21:00 – 04:59)',
+      },
+      dueStates: {
+        taken: 'తీసుకున్నారు',
+        skipped: 'వదిలివేశారు',
+        snoozed: 'స్నూజ్ చేయబడింది',
+        due_now: 'ఇప్పుడు సమయం',
+        missed_today: 'సమయం దాటింది',
+        upcoming: 'రాబోయేది',
+      },
+      forms: {
+        tablet: 'మాత్ర (Tablet)',
+        capsule: 'క్యాప్సూల్',
+        syrup: 'సిరప్',
+        injection: 'ఇంజెక్షన్',
+        drops: 'చుక్కలు (Drops)',
+        inhaler: 'ఇన్‌హేలర్',
+        ointment: 'ఆయింట్‌మెంట్',
+        other: 'ఇతర',
+      },
+      mealTimings: {
+        before_food: 'భోజనానికి ముందు',
+        after_food: 'భోజనం తర్వాత',
+        with_food: 'భోజనంతో పాటు',
+        bedtime: 'రాత్రి నిద్రకు ముందు',
+        empty_stomach: 'ఖాళీ కడుపుతో',
+        anytime: 'ఎప్పుడైనా',
+      },
+      formFields: {
+        modalAddTitle: 'టైమ్‌టేబుల్‌లో మందు చేర్చండి',
+        modalEditTitle: 'మందు సమయం సవరించండి',
+        name: 'మందు పేరు',
+        namePlaceholder: 'ఉదా., Metformin లేదా Paracetamol',
+        dosage: 'మోతాదు / బలం',
+        dosagePlaceholder: 'ఉదా., 500 mg (1 Tablet)',
+        form: 'రూపం',
+        frequency: 'రోజువారీ పద్ధతి',
+        frequencyPlaceholder: 'ఉదా., రోజుకు రెండుసార్లు (1-0-1)',
+        scheduleTimes: 'రిమైండర్ సమయాలు (24గంటలు)',
+        addTime: 'సమయం చేర్చు',
+        mealTiming: 'భోజన నియమం',
+        durationDays: 'కోర్సు రోజులు (ఐచ్ఛికం)',
+        durationPlaceholder: 'ఉదా., 7 (నిరంతరం అయితే ఖాళీగా ఉంచండి)',
+        purpose: 'ఉపయోగం',
+        purposePlaceholder: 'ఉదా., జ్వరం తగ్గడానికి లేదా చక్కెర నియంత్రణకు',
+        instructions: 'ప్రత్యేక సూచనలు',
+        instructionsPlaceholder: 'ఉదా., ఒక గ్లాసు నీటితో తీసుకోండి',
+      },
+    },
     errors: {
       temporary_rate_limit: 'తాత్కాలిక రేట్ పరిమితి చేరింది. దయచేసి కొద్దిసేపు ఆగి మళ్లీ ప్రయత్నించండి.',
       daily_quota_exhausted: 'రోజువారీ API కోటా పూర్తయింది. దయచేసి తర్వాత మళ్లీ ప్రయత్నించండి.',
@@ -965,7 +1598,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, AppTranslations> = {
       no_lab_parameters:
         'ఈ ఫైల్‌లో చదవగలిగే ప్రయోగశాల పరీక్ష విలువలు కనిపించలేదు. దయచేసి స్పష్టమైన PDF, JPG లేదా PNG నివేదికను అప్‌లోడ్ చేయండి.',
       malformed_response:
-        'AI ప్రతిస్పందనను పరీక్షా విలువలుగా ధృవీకరించలేకపోయాము. దయచేసి స్పష్టమైన ఫైల్‌తో మళ్లీ ప్రయత్నించండి.',
+        'AI ప్రతిస్పందనను వైద్య డేటాగా ధృవీకరించలేకపోయాము. దయచేసి స్పష్టమైన ఫైల్‌తో మళ్లీ ప్రయత్నించండి.',
       unknown_upstream: 'ప్రస్తుతం AI విశ్లేషణ పూర్తి చేయలేకపోయాము. దయచేసి కొద్దిసేపట్లో మళ్లీ ప్రయత్నించండి.',
     },
   },
@@ -1078,11 +1711,15 @@ export const TRANSLATIONS: Record<SupportedLanguage, AppTranslations> = {
     workspace: {
       navOverview: 'अवलोकन',
       navAnalyzeReport: 'रिपोर्ट विश्लेषण',
+      navHealthResume: 'हेल्थ रेज़्यूमे',
+      navPrescriptions: 'प्रिस्क्रिप्शन और दवाएं',
       navMyReports: 'मेरी रिपोर्ट्स',
       navAssistant: 'AI सहायक',
       navSettings: 'सेटिंग्स',
       titleOverview: 'अवलोकन',
       titleUpload: 'रिपोर्ट विश्लेषण',
+      titleHealthResume: 'रोगी हेल्थ रेज़्यूमे',
+      titlePrescriptions: 'प्रिस्क्रिप्शन और दवा टाइमटेबल',
       titleReports: 'मेरी रिपोर्ट्स',
       titleAnalysis: 'विश्लेषण डैशबोर्ड',
       titleChat: 'AI सहायक',
@@ -1298,6 +1935,215 @@ export const TRANSLATIONS: Record<SupportedLanguage, AppTranslations> = {
       sessionEmptyNote: 'इस समय मेमोरी में कोई सक्रिय रिपोर्ट या चैट इतिहास नहीं है।',
       sessionClearedNotice: 'सक्रिय सेशन डेटा ब्राउज़र मेमोरी से साफ़ कर दिया गया है।',
     },
+    resume: {
+      headerKicker: 'व्यक्तिगत स्वास्थ्य सारांश',
+      headerTitle: 'रोगी हेल्थ रेज़्यूमे और वाइटल्स',
+      headerSubtitle:
+        'अपनी उम्र, लिंग, रक्त ऑक्सीजन (SpO₂), रक्तचाप (BP), वजन, BMI, एलर्जी और दैनिक वाइटल्स रिकॉर्ड एक ही स्थान पर संभाल कर रखें।',
+      saveButton: 'हेल्थ रेज़्यूमे सेव करें',
+      savedNotice: 'हेल्थ रेज़्यूमे इस डिवाइस पर सुरक्षित रूप से सेव हो गया है।',
+      logVitalsButton: 'वाइटल्स चेक-इन दर्ज करें',
+      loggedNotice: 'वर्तमान वाइटल्स आपकी चेक-इन सूची में जोड़ दिए गए हैं।',
+      clearProfileButton: 'प्रोफ़ाइल रीसेट करें',
+      lastUpdatedLabel: 'अंतिम अपडेट',
+      summaryCardTitle: 'क्लिनिकल हेल्थ रेज़्यूमे कार्ड',
+      demographicsSectionTitle: 'बुनियादी विवरण',
+      vitalsSectionTitle: 'वर्तमान स्वास्थ्य माप (वाइटल्स)',
+      clinicalHistorySectionTitle: 'एलर्जी, बीमारियाँ और संपर्क विवरण',
+      patientNameLabel: 'नाम या इनिशियल्स (वैकल्पिक)',
+      patientNamePlaceholder: 'जैसे, ए. शर्मा',
+      ageLabel: 'आयु',
+      ageUnit: 'वर्ष',
+      genderLabel: 'लिंग',
+      genderOptions: {
+        female: 'महिला',
+        male: 'पुरुष',
+        other: 'अन्य',
+        prefer_not_to_say: 'बताना नहीं चाहते',
+      },
+      bloodGroupLabel: 'रक्त समूह',
+      bloodGroupPlaceholder: 'रक्त समूह चुनें',
+      heightLabel: 'लंबाई (cm)',
+      weightLabel: 'वजन (kg)',
+      spo2Label: 'रक्त ऑक्सीजन (SpO₂ %)',
+      bpSystolicLabel: 'BP सिस्टोलिक (ऊपरी mmHg)',
+      bpDiastolicLabel: 'BP डायस्टोलिक (निचला mmHg)',
+      bpLabel: 'रक्तचाप (BP)',
+      heartRateLabel: 'हृदय गति (BPM)',
+      temperatureLabel: 'शरीर का तापमान (°C)',
+      bloodSugarLabel: 'ब्लड शुगर (mg/dL)',
+      bmiLabel: 'बॉडी मास इंडेक्स (BMI)',
+      bmiCategories: {
+        underweight: 'कम वजन',
+        normal: 'स्वस्थ सीमा',
+        overweight: 'अधिक वजन',
+        obese: 'उच्च BMI',
+        notCalculated: 'लंबाई और वजन दर्ज करें',
+      },
+      spo2Status: {
+        normal: 'सामान्य (95–100%)',
+        borderline: 'सीमा पर (92–94%)',
+        low: 'कम (<92%) — डॉक्टर से मिलें',
+        empty: 'दर्ज नहीं किया गया',
+      },
+      bpStatus: {
+        normal: 'सामान्य (<120/80)',
+        elevated: 'थोड़ा बढ़ा हुआ',
+        high: 'उच्च रक्तचाप',
+        low: 'कम रक्तचाप',
+        empty: 'दर्ज नहीं किया गया',
+      },
+      allergiesLabel: 'ज्ञात एलर्जी',
+      allergiesPlaceholder: 'जैसे, पेनिसिलिन, धूल, मूंगफली या कोई नहीं',
+      chronicConditionsLabel: 'पुरानी बीमारियाँ और स्वास्थ्य इतिहास',
+      chronicConditionsPlaceholder: 'जैसे, मधुमेह, अस्थमा, थायरॉयड',
+      primaryDoctorLabel: 'प्रमुख डॉक्टर / क्लिनिक',
+      primaryDoctorPlaceholder: 'जैसे, डॉ. राव · सिटी केयर क्लिनिक',
+      emergencyContactLabel: 'आपातकालीन संपर्क',
+      emergencyContactPlaceholder: 'जैसे, परिवार के सदस्य · +91-98XXX-XXXXX',
+      notesLabel: 'अतिरिक्त स्वास्थ्य नोट्स',
+      notesPlaceholder: 'हाल के लक्षण या डॉक्टर के लिए महत्वपूर्ण जानकारी...',
+      historyTitle: 'वाइटल्स चेक-इन लॉग',
+      historyEmpty: 'अभी कोई वाइटल्स चेक-इन दर्ज नहीं है। ऊपर माप भरें और "वाइटल्स चेक-इन दर्ज करें" पर क्लिक करें।',
+      historyNotePlaceholder: 'वैकल्पिक नोट (जैसे, सुबह आराम के समय की रीडिंग)',
+      deleteEntryAria: 'वाइटल्स एंट्री हटाएँ',
+      colDate: 'समय',
+      colBp: 'BP (mmHg)',
+      colSpo2: 'SpO₂',
+      colPulse: 'पल्स',
+      colWeight: 'वजन',
+      colTemp: 'तापमान',
+      colSugar: 'शुगर',
+      colNote: 'नोट',
+      exportPrintHint: 'डॉक्टर से भेंट के समय त्वरित संदर्भ के लिए ब्राउज़र में निजी रूप से सहेजा जाता है।',
+      noValue: '—',
+      uploadCardTitle: 'जानकारी ऑटो-फिल करने के लिए हेल्थ रेज़्यूमे अपलोड करें',
+      uploadCardSubtitle:
+        'PDF, JPG या PNG स्वास्थ्य सारांश, डिस्चार्ज कार्ड या फॉर्म · AI आयु, लिंग, ब्लड ग्रुप, वजन, SpO₂ और BP ऑटो-फिल करता है',
+      dropPromptPrefix: 'अपना हेल्थ रेज़्यूमे या मेडिकल सारांश यहाँ ड्रैग करें, या',
+      browseFiles: 'फ़ाइल चुनें',
+      dropHint: 'PDF, JPG, PNG, WEBP समर्थित · प्रोफ़ाइल और वाइटल्स अपने आप भर जाएंगे',
+      autoFillButton: 'स्कैन करें और प्रोफ़ाइल ऑटो-फिल करें',
+      uploadingButton: 'अपलोड हो रहा है...',
+      analyzingButton: 'प्रोफ़ाइल पढ़ी जा रही है...',
+      autoFillSuccessHeading: 'जनसांख्यिकीय विवरण और वाइटल्स ऑटो-फिल हो गए',
+      autoFillSuccessBody: (count) =>
+        `आपके अपलोड किए गए दस्तावेज़ से ${count} विवरण निकालकर हेल्थ रेज़्यूमे में सेव कर दिए गए हैं।`,
+      autoFillFromDocNotice:
+        'आपकी अपलोड की गई रिपोर्ट या प्रिस्क्रिप्शन से प्राप्त जनसांख्यिकीय और वाइटल जानकारी आपके हेल्थ रेज़्यूमे में स्वतः जोड़ दी गई है।',
+      uploadErrorHeading: 'हेल्थ रेज़्यूमे पढ़ने में असमर्थ',
+      errNoProfileFields:
+        'इस फ़ाइल में पढ़ने योग्य जनसांख्यिकीय या वाइटल जानकारी नहीं मिली। कृपया स्पष्ट दस्तावेज़ अपलोड करें।',
+    },
+    medications: {
+      headerKicker: 'प्रिस्क्रिप्शन विश्लेषण और रिमाइंडर',
+      headerTitle: 'डॉक्टर प्रिस्क्रिप्शन और दवा टाइमटेबल',
+      headerSubtitle:
+        'PDF, JPG या PNG में डॉक्टर का प्रिस्क्रिप्शन अपलोड करें। AI हर दवा का नाम, खुराक और भोजन निर्देश निकालकर आपका दैनिक टाइमटेबल और समय पर अलर्ट तैयार करता है।',
+      uploadCardTitle: 'डॉक्टर का प्रिस्क्रिप्शन अपलोड करें',
+      uploadCardSubtitle: 'PDF, JPG या PNG पर्चा · AI दवाओं के नाम, खुराक और समय निकालता है',
+      dropPromptPrefix: 'प्रिस्क्रिप्शन फ़ोटो या PDF यहाँ ड्रैग करके छोड़ें, या',
+      browseFiles: 'फ़ाइल चुनें',
+      dropHint: 'स्पष्ट प्रिस्क्रिप्शन फ़ोटो, स्कैन या PDF दस्तावेज़',
+      trySampleRx: 'नमूना प्रिस्क्रिप्शन देखें',
+      analyzeRxButton: 'दवाएं निकालें और टाइमटेबल बनाएं',
+      uploadingRx: 'अपलोड हो रहा है...',
+      analyzingRx: 'प्रिस्क्रिप्शन पढ़ा जा रहा है...',
+      rxSuccessHeading: 'प्रिस्क्रिप्शन निकाला गया',
+      rxSuccessBody: 'दवाएं और दैनिक टाइमटेबल नीचे तैयार हैं।',
+      rxErrorHeading: 'प्रिस्क्रिप्शन पढ़ने में असमर्थ',
+      extractedTitle: 'ताज़ा निकाला गया प्रिस्क्रिप्शन',
+      clinicLabel: 'क्लिनिक / विभाग',
+      dateLabel: 'प्रिस्क्रिप्शन तिथि',
+      focusLabel: 'उपचार का विषय',
+      adviceTitle: 'डॉक्टर के निर्देश और सामान्य सलाह',
+      applyToTimetable: 'सभी दवाएं मेरे टाइमटेबल में जोड़ें',
+      appliedNotice: 'दवाएं आपके दैनिक टाइमटेबल और रिमाइंडर अलर्ट में जोड़ दी गई हैं।',
+      addManualButton: 'दवा मैन्युअल जोड़ें',
+      todayScheduleTitle: 'आज का दवा टाइमटेबल',
+      todayProgressLabel: (taken, total) => `आज ${total} में से ${taken} खुराक ली गईं`,
+      nextDoseLabel: 'अगली निर्धारित खुराक',
+      noDosesScheduled: 'आपका दवा टाइमटेबल खाली है',
+      noDosesBody: 'रिमाइंडर पाने के लिए ऊपर डॉक्टर का पर्चा अपलोड करें, नमूना प्रिस्क्रिप्शन लोड करें या मैन्युअल रूप से दवा जोड़ें।',
+      activeMedsTitle: 'सभी निर्धारित और सक्रिय दवाएं',
+      activeMedsEmpty: 'आपके टाइमटेबल में अभी कोई दवा नहीं है।',
+      alertsBarTitle: 'दवा रिमाइंडर अलर्ट',
+      alertsToggleLabel: 'ऐप दवा अलर्ट',
+      soundToggleLabel: 'अलर्ट ध्वनि (चाइम)',
+      testSoundButton: 'ध्वनि जांचें',
+      browserNotifEnable: 'ब्राउज़र अलर्ट चालू करें',
+      browserNotifEnabled: 'ब्राउज़र अलर्ट चालू हैं',
+      browserNotifUnsupported: 'इस फ्रेम में ब्राउज़र नोटिफिकेशन उपलब्ध नहीं हैं',
+      bannerDueTitle: (count) => (count === 1 ? 'दवा रिमाइंडर: खुराक का समय हो गया है' : `दवा रिमाइंडर: ${count} दवाओं का समय हो गया है`),
+      bannerDueSingle: (name, dosage, time) => `${name} (${dosage}) — समय ${time}`,
+      bannerOpenTimetable: 'टाइमटेबल खोलें',
+      markTaken: 'ले ली',
+      snooze15: '15 मि. टालें',
+      skipDose: 'छोड़ें',
+      undoAction: 'पूर्ववत करें',
+      pausedBadge: 'रुकी हुई',
+      activeBadge: 'सक्रिय',
+      pauseMed: 'रोकें',
+      resumeMed: 'फिर शुरू करें',
+      editMed: 'संपादित करें',
+      deleteMed: 'हटाएँ',
+      saveMedButton: 'दवा सेव करें',
+      cancelButton: 'रद्द करें',
+      daysSuffix: 'दिन',
+      ongoingLabel: 'निरंतर',
+      periods: {
+        morning: 'सुबह (05:00 – 11:59)',
+        afternoon: 'दोपहर (12:00 – 16:59)',
+        evening: 'शाम (17:00 – 20:59)',
+        night: 'रात / सोने से पहले (21:00 – 04:59)',
+      },
+      dueStates: {
+        taken: 'ली जा चुकी',
+        skipped: 'छोड़ी गई',
+        snoozed: 'स्नूज़ की गई',
+        due_now: 'अभी समय है',
+        missed_today: 'समय बीत गया',
+        upcoming: 'आगामी',
+      },
+      forms: {
+        tablet: 'गोली (Tablet)',
+        capsule: 'कैप्सूल',
+        syrup: 'सिरप',
+        injection: 'इंजेक्शन',
+        drops: 'ड्रॉप्स',
+        inhaler: 'इनहेलर',
+        ointment: 'मलहम',
+        other: 'अन्य',
+      },
+      mealTimings: {
+        before_food: 'भोजन से पहले',
+        after_food: 'भोजन के बाद',
+        with_food: 'भोजन के साथ',
+        bedtime: 'सोने से पहले',
+        empty_stomach: 'खाली पेट',
+        anytime: 'कभी भी',
+      },
+      formFields: {
+        modalAddTitle: 'टाइमटेबल में दवा जोड़ें',
+        modalEditTitle: 'दवा का समय संपादित करें',
+        name: 'दवा का नाम',
+        namePlaceholder: 'जैसे, Metformin या Paracetamol',
+        dosage: 'खुराक / मात्रा',
+        dosagePlaceholder: 'जैसे, 500 mg (1 Tablet)',
+        form: 'प्रकार',
+        frequency: 'खुराक आवृत्ति',
+        frequencyPlaceholder: 'जैसे, दिन में दो बार (1-0-1)',
+        scheduleTimes: 'रिमाइंडर समय (24 घंटे)',
+        addTime: 'समय जोड़ें',
+        mealTiming: 'भोजन नियम',
+        durationDays: 'अवधि (दिन, वैकल्पिक)',
+        durationPlaceholder: 'जैसे, 7 (निरंतर के लिए खाली छोड़ें)',
+        purpose: 'उपयोग / किस लिए है',
+        purposePlaceholder: 'जैसे, बुखार कम करने या शुगर नियंत्रण के लिए',
+        instructions: 'विशेष निर्देश',
+        instructionsPlaceholder: 'जैसे, एक गिलास पानी के साथ लें',
+      },
+    },
     errors: {
       temporary_rate_limit: 'अस्थायी दर सीमा पहुँच गई है। कृपया थोड़ी देर प्रतीक्षा करें और पुनः प्रयास करें।',
       daily_quota_exhausted: 'दैनिक API कोटा समाप्त हो गया है। कृपया बाद में पुनः प्रयास करें।',
@@ -1307,7 +2153,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, AppTranslations> = {
       no_lab_parameters:
         'इस फ़ाइल में पढ़ने योग्य प्रयोगशाला जांच मान नहीं मिले। कृपया स्पष्ट PDF, JPG या PNG रिपोर्ट अपलोड करें।',
       malformed_response:
-        'AI उत्तर को संरचित जांच मानों में सत्यापित नहीं किया जा सका। कृपया स्पष्ट फ़ाइल के साथ पुनः प्रयास करें।',
+        'AI उत्तर को संरचित चिकित्सा डेटा में सत्यापित नहीं किया जा सका। कृपया स्पष्ट फ़ाइल के साथ पुनः प्रयास करें।',
       unknown_upstream: 'अभी AI विश्लेषण पूरा नहीं हो सका। कृपया कुछ क्षणों में पुनः प्रयास करें।',
     },
   },

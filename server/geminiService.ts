@@ -234,12 +234,13 @@ export function classifyGeminiError(
   if (
     message === 'MALFORMED_MODEL_JSON' ||
     message === 'INVALID_MODEL_STRUCTURE' ||
-    message === 'MISSING_PARAMETERS_ARRAY'
+    message === 'MISSING_PARAMETERS_ARRAY' ||
+    message === 'MISSING_MEDICATIONS_ARRAY'
   ) {
     const localized = {
-      en: 'The AI response could not be validated into structured lab parameters. Please try again with a clearer image or PDF.',
-      te: 'AI ప్రతిస్పందనను పరీక్షా విలువలుగా ధృవీకరించలేకపోయాము. దయచేసి స్పష్టమైన ఫైల్‌తో మళ్లీ ప్రయత్నించండి.',
-      hi: 'AI उत्तर को संरचित जांच मानों में सत्यापित नहीं किया जा सका। कृपया स्पष्ट फ़ाइल के साथ पुनः प्रयास करें।',
+      en: 'The AI response could not be validated into structured medical data. Please try again with a clearer image or PDF.',
+      te: 'AI ప్రతిస్పందనను వైద్య డేటాగా ధృవీకరించలేకపోయాము. దయచేసి స్పష్టమైన ఫైల్‌తో మళ్లీ ప్రయత్నించండి.',
+      hi: 'AI उत्तर को संरचित चिकित्सा डेटा में सत्यापित नहीं किया जा सका। कृपया स्पष्ट फ़ाइल के साथ पुनः प्रयास करें।',
     };
     return {
       httpStatus: 502,

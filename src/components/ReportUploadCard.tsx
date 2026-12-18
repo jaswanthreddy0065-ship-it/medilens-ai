@@ -13,31 +13,20 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import type { AnalyzedReport } from '../types/medical';
+import {
+  formatBytes,
+  getFriendlyFormat,
+  isImageFile,
+  isPdfFile,
+  uploadDocumentWithProgress,
+  validateMedicalUploadFile,
+  type UploadRequestError,
+} from '../utils/fileUpload';
 
 interface ReportUploadCardProps {
   onAnalysisComplete: (report: AnalyzedReport) => void;
   onLoadDemo: () => void;
   compact?: boolean;
-}
-
-const MAX_BYTES = 10 * 1024 * 1024;
-const ACCEPTED_TYPES = new Set(['application/pdf', 'image/jpeg', 'image/png']);
-
-function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-}
-
-function getExtensionAccepted(fileName: string): boolean {
-  const lower = fileName.toLowerCase();
-  return lower.endsWith('.pdf') || lower.endsWith('.jpg') || lower.endsWith('.jpeg') || lower.endsWith('.png');
-}
-
-function getFriendlyFormat(file: File): string {
-  if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) return 'PDF';
-  if (file.type === 'image/png' || file.name.toLowerCase().endsWith('.png')) return 'PNG';
-  return 'JPG';
 }
 
 export function ReportUploadCard({
@@ -65,7 +54,7 @@ export function ReportUploadCard({
   } | null>(null);
 
   useEffect(() => {
-    if (!selectedFile || !selectedFile.type.startsWith('image/')) {
+    if (!selectedFile || !isImageFile(selectedFile)) {
       setPreviewUrl(null);
       return;
     }
@@ -84,22 +73,10 @@ export function ReportUploadCard({
 
     if (!file) return;
 
-    const validMime = ACCEPTED_TYPES.has(file.type) || (!file.type && getExtensionAccepted(file.name));
-    if (!validMime) {
+    const validationErr = validateMedicalUploadFile(file);
+    if (validationErr) {
       setSelectedFile(null);
-      setValidationErrorKey('errUnsupportedType');
-      return;
-    }
-
-    if (file.size === 0) {
-      setSelectedFile(null);
-      setValidationErrorKey('errEmptyFile');
-      return;
-    }
-
-    if (file.size > MAX_BYTES) {
-      setSelectedFile(null);
-      setValidationErrorKey('errFileTooLarge');
+      setValidationErrorKey(validationErr);
       return;
     }
 
@@ -109,6 +86,7 @@ export function ReportUploadCard({
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     validateAndSelect(file);
+    e.target.value = '';
   };
 
   const handleDrop = (e: DragEvent<HTMLDivElement>) => {
@@ -142,7 +120,7 @@ export function ReportUploadCard({
     }
   };
 
-  const handleAnalyze = () => {
+  const handleAnalyze = async () => {
     if (!selectedFile || isSubmittingRef.current) return;
 
     const fileSignature = `${selectedFile.name}:${selectedFile.size}:${selectedFile.lastModified}:${language}`;
@@ -157,80 +135,54 @@ export function ReportUploadCard({
     setUploadState('uploading');
     setUploadProgress(0);
 
-    const formData = new FormData();
-    formData.append('report', selectedFile);
-    formData.append('language', language);
+    try {
+      const data = await uploadDocumentWithProgress<{ report?: AnalyzedReport }>(
+        '/api/analyze-report',
+        'report',
+        selectedFile,
+        language,
+        {
+          onProgress: (pct) => setUploadProgress(pct),
+          onAnalyzing: () => setUploadState('analyzing'),
+        },
+      );
 
-    const xhr = new XMLHttpRequest();
-    xhr.open('POST', '/api/analyze-report', true);
-    xhr.timeout = 90000;
-
-    xhr.upload.onprogress = (event) => {
-      if (event.lengthComputable) {
-        const pct = Math.min(100, Math.round((event.loaded / event.total) * 100));
-        setUploadProgress(pct);
-        if (pct >= 100) {
-          setUploadState('analyzing');
-        }
-      }
-    };
-
-    xhr.upload.onload = () => {
-      setUploadProgress(100);
-      setUploadState('analyzing');
-    };
-
-    xhr.onload = () => {
-      isSubmittingRef.current = false;
-      try {
-        const data = JSON.parse(xhr.responseText || '{}') as {
-          report?: AnalyzedReport;
-          error?: string;
-          errorCategory?: keyof typeof t.errors;
-        };
-
-        if (xhr.status >= 200 && xhr.status < 300 && data.report) {
-          const analyzedReport = data.report;
-          lastAnalyzedRef.current = { signature: fileSignature, report: analyzedReport };
-          setUploadState('success');
-          setUploadProgress(100);
-          window.setTimeout(() => {
-            setUploadState('idle');
-            setUploadProgress(0);
-            onAnalysisComplete(analyzedReport);
-          }, 300);
-        } else {
-          setUploadState('error');
-          setServerError({
-            category: data.errorCategory,
-            fallbackMessage: data.error || t.upload.errGenericUpload,
-          });
-        }
-      } catch {
+      if (!data.report) {
         setUploadState('error');
-        setServerError({ fallbackMessage: t.upload.errMalformedServer });
+        setServerError({
+          category: 'malformed_response',
+          fallbackMessage: t.errors.malformed_response,
+        });
+        return;
       }
-    };
 
-    xhr.onerror = () => {
-      isSubmittingRef.current = false;
+      const analyzedReport = data.report;
+      lastAnalyzedRef.current = { signature: fileSignature, report: analyzedReport };
+      setUploadState('success');
+      setUploadProgress(100);
+      window.setTimeout(() => {
+        setUploadState('idle');
+        setUploadProgress(0);
+        onAnalysisComplete(analyzedReport);
+      }, 300);
+    } catch (err: unknown) {
+      const uploadErr = err as UploadRequestError | undefined;
       setUploadState('error');
-      setServerError({
-        category: 'network_failure',
-        fallbackMessage: t.errors.network_failure,
-      });
-    };
-
-    xhr.ontimeout = () => {
+      if (uploadErr?.fileTooLarge) {
+        setServerError({ fallbackMessage: t.upload.errFileTooLarge });
+      } else {
+        const category =
+          uploadErr?.category && uploadErr.category in t.errors
+            ? (uploadErr.category as keyof typeof t.errors)
+            : undefined;
+        setServerError({
+          category,
+          fallbackMessage: uploadErr?.message || t.upload.errGenericUpload,
+        });
+      }
+    } finally {
       isSubmittingRef.current = false;
-      setUploadState('error');
-      setServerError({
-        category: 'network_failure',
-        fallbackMessage: t.errors.network_failure,
-      });
-    };
-
-    xhr.send(formData);
+    }
   };
 
   const isBusy = uploadState === 'uploading' || uploadState === 'analyzing';
@@ -244,19 +196,19 @@ export function ReportUploadCard({
       : null;
 
   return (
-    <div className={`bg-white rounded-2xl border border-slate-200 ${compact ? 'p-6' : 'p-6 sm:p-8'}`}>
+    <div className={`bg-white rounded-2xl border border-[#DDE7E5] ${compact ? 'p-6' : 'p-6 sm:p-8'}`}>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
         <div>
-          <h2 className="text-lg sm:text-xl font-bold text-[#172B4D]">{t.upload.title}</h2>
-          <p className="text-sm text-[#718096] mt-1">{t.upload.subtitle}</p>
+          <h2 className="text-lg sm:text-xl font-bold text-[#0F2927]">{t.upload.title}</h2>
+          <p className="text-sm text-[#4E6764] mt-1">{t.upload.subtitle}</p>
         </div>
         <button
           type="button"
           onClick={onLoadDemo}
           disabled={isBusy}
-          className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-[#173B67] bg-[#F6F9FC] hover:bg-sky-50 border border-slate-200 hover:border-[#4DA8DA] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+          className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-[#0B4F4A] bg-[#F4F8F7] hover:bg-[#EAF4F2] border border-[#DDE7E5] hover:border-[#0E8A7D] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
         >
-          <Sparkles className="w-3.5 h-3.5 text-[#20B8C5]" />
+          <Sparkles className="w-3.5 h-3.5 text-[#0E8A7D]" />
           <span>{t.common.loadSampleDemo}</span>
         </button>
       </div>
@@ -278,55 +230,55 @@ export function ReportUploadCard({
         aria-label={t.upload.title}
         className={`rounded-2xl border-2 border-dashed transition-all px-6 ${
           compact ? 'py-8' : 'py-12'
-        } text-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4DA8DA] ${
+        } text-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E8A7D] ${
           isDragging
-            ? 'border-[#20B8C5] bg-cyan-50/40'
-            : 'border-slate-300 bg-[#F6F9FC] hover:border-[#4DA8DA] hover:bg-sky-50/30'
+            ? 'border-[#0E8A7D] bg-[#EAF4F2]/70'
+            : 'border-[#C5D6D3] bg-[#F4F8F7] hover:border-[#0E8A7D] hover:bg-[#EAF4F2]/40'
         } ${isBusy ? 'pointer-events-none opacity-75' : ''}`}
       >
         <input
           ref={inputRef}
           type="file"
-          accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+          accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/jpg,image/pjpeg,image/png,image/webp"
           onChange={handleFileChange}
           className="hidden"
         />
-        <div className="w-12 h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-[#173B67] mx-auto mb-3 shadow-xs">
+        <div className="w-12 h-12 rounded-xl bg-white border border-[#DDE7E5] flex items-center justify-center text-[#0B4F4A] mx-auto mb-3 shadow-xs">
           <UploadCloud className="w-6 h-6" />
         </div>
-        <p className="text-sm font-semibold text-[#172B4D]">
+        <p className="text-sm font-semibold text-[#0F2927]">
           {t.upload.dropPromptPrefix}{' '}
-          <span className="text-[#173B67] underline underline-offset-2 decoration-[#4DA8DA]">
+          <span className="text-[#0B4F4A] underline underline-offset-2 decoration-[#0E8A7D]">
             {t.upload.browseFiles}
           </span>
         </p>
-        <p className="text-xs text-[#718096] mt-1.5">{t.upload.dropHint}</p>
+        <p className="text-xs text-[#4E6764] mt-1.5">{t.upload.dropHint}</p>
       </div>
 
       {/* File Preview & Action Bar */}
       {selectedFile && (
-        <div className="mt-4 p-4 rounded-xl bg-[#F6F9FC] border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="mt-4 p-4 rounded-xl bg-[#F4F8F7] border border-[#DDE7E5] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-14 h-14 rounded-xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
+            <div className="w-14 h-14 rounded-xl bg-white border border-[#DDE7E5] flex items-center justify-center overflow-hidden shrink-0">
               {previewUrl ? (
                 <img
                   src={previewUrl}
                   alt={t.upload.previewLabel}
                   className="w-full h-full object-cover"
                 />
-              ) : selectedFile.type === 'application/pdf' ? (
-                <div className="flex flex-col items-center justify-center text-[#173B67]">
+              ) : isPdfFile(selectedFile) ? (
+                <div className="flex flex-col items-center justify-center text-[#0B4F4A]">
                   <FileText className="w-6 h-6" />
                   <span className="text-[10px] font-bold mt-0.5">PDF</span>
                 </div>
               ) : (
-                <ImageIcon className="w-6 h-6 text-[#4DA8DA]" />
+                <ImageIcon className="w-6 h-6 text-[#0E8A7D]" />
               )}
             </div>
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold text-[#4DA8DA]">{t.upload.previewLabel}</p>
-              <p className="text-sm font-bold text-[#172B4D] truncate">{selectedFile.name}</p>
-              <p className="text-xs text-[#718096] tabular-nums mt-0.5">
+              <p className="text-[11px] font-semibold text-[#0E8A7D]">{t.upload.previewLabel}</p>
+              <p className="text-sm font-bold text-[#0F2927] truncate">{selectedFile.name}</p>
+              <p className="text-xs text-[#4E6764] tabular-nums mt-0.5">
                 {getFriendlyFormat(selectedFile)} · {formatBytes(selectedFile.size)}
               </p>
             </div>
@@ -338,7 +290,7 @@ export function ReportUploadCard({
                 type="button"
                 onClick={clearSelection}
                 aria-label={t.upload.removeFileAria}
-                className="p-2 text-[#718096] hover:text-[#172B4D] rounded-lg hover:bg-slate-200/70 transition-colors cursor-pointer"
+                className="p-2 text-[#4E6764] hover:text-[#0F2927] rounded-lg hover:bg-[#DDE7E5]/60 transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -347,7 +299,7 @@ export function ReportUploadCard({
               type="button"
               onClick={handleAnalyze}
               disabled={isBusy}
-              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#173B67] hover:bg-[#102A4B] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
+              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#0B4F4A] hover:bg-[#083B37] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
             >
               {isBusy ? (
                 <>
@@ -367,16 +319,16 @@ export function ReportUploadCard({
       {/* Upload Progress & Analyzing Skeleton */}
       {isBusy && (
         <div className="mt-4 space-y-4">
-          <div className="p-4 rounded-xl bg-sky-50/70 border border-sky-200">
-            <div className="flex items-center justify-between text-xs font-semibold text-[#172B4D] mb-2">
+          <div className="p-4 rounded-xl bg-[#EAF4F2] border border-[#0E8A7D]/30">
+            <div className="flex items-center justify-between text-xs font-semibold text-[#0F2927] mb-2">
               <span>
                 {uploadState === 'uploading' ? t.upload.progressUploading : t.upload.progressAnalyzing}
               </span>
               <span className="font-mono tabular-nums">{uploadProgress}%</span>
             </div>
-            <div className="w-full h-2 bg-white rounded-full overflow-hidden border border-sky-100">
+            <div className="w-full h-2 bg-white rounded-full overflow-hidden border border-[#DDE7E5]">
               <div
-                className={`h-full bg-[#20B8C5] transition-all duration-200 ${
+                className={`h-full bg-[#0E8A7D] transition-all duration-200 ${
                   uploadState === 'analyzing' ? 'animate-pulse' : ''
                 }`}
                 style={{ width: `${uploadState === 'uploading' ? uploadProgress : 100}%` }}
@@ -385,20 +337,20 @@ export function ReportUploadCard({
           </div>
 
           {uploadState === 'analyzing' && !compact && (
-            <div className="p-5 rounded-xl bg-[#F6F9FC] border border-slate-200 space-y-4">
-              <p className="text-xs font-medium text-[#718096]">
+            <div className="p-5 rounded-xl bg-[#F4F8F7] border border-[#DDE7E5] space-y-4">
+              <p className="text-xs font-medium text-[#4E6764]">
                 {t.upload.analyzingSkeletonNote}
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 animate-pulse">
-                <div className="h-24 rounded-xl bg-white border border-slate-200 p-4 space-y-2.5">
-                  <div className="h-3 w-28 bg-slate-200 rounded" />
-                  <div className="h-5 w-20 bg-slate-200 rounded" />
-                  <div className="h-2.5 w-full bg-slate-100 rounded" />
+                <div className="h-24 rounded-xl bg-white border border-[#DDE7E5] p-4 space-y-2.5">
+                  <div className="h-3 w-28 bg-[#DDE7E5] rounded" />
+                  <div className="h-5 w-20 bg-[#DDE7E5] rounded" />
+                  <div className="h-2.5 w-full bg-[#EAF4F2] rounded" />
                 </div>
-                <div className="h-24 rounded-xl bg-white border border-slate-200 p-4 space-y-2.5">
-                  <div className="h-3 w-32 bg-slate-200 rounded" />
-                  <div className="h-5 w-24 bg-slate-200 rounded" />
-                  <div className="h-2.5 w-full bg-slate-100 rounded" />
+                <div className="h-24 rounded-xl bg-white border border-[#DDE7E5] p-4 space-y-2.5">
+                  <div className="h-3 w-32 bg-[#DDE7E5] rounded" />
+                  <div className="h-5 w-24 bg-[#DDE7E5] rounded" />
+                  <div className="h-2.5 w-full bg-[#EAF4F2] rounded" />
                 </div>
               </div>
             </div>
@@ -434,8 +386,8 @@ export function ReportUploadCard({
         </div>
       )}
 
-      <div className="mt-5 pt-4 border-t border-slate-100 flex items-center gap-2 text-xs text-[#718096]">
-        <ShieldCheck className="w-4 h-4 text-[#20B8C5] shrink-0" />
+      <div className="mt-5 pt-4 border-t border-[#DDE7E5] flex items-center gap-2 text-xs text-[#4E6764]">
+        <ShieldCheck className="w-4 h-4 text-[#0E8A7D] shrink-0" />
         <span>{t.upload.privacyFootnote}</span>
       </div>
     </div>

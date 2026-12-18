@@ -53,20 +53,20 @@ export function SettingsPage({
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       {/* Header */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-6">
-        <h2 className="text-xl sm:text-2xl font-bold text-[#172B4D]">{t.settings.headerTitle}</h2>
-        <p className="text-sm text-[#718096] mt-1">{t.settings.headerSubtitle}</p>
+      <div className="bg-white rounded-2xl border border-[#DDE7E5] p-6">
+        <h2 className="text-xl sm:text-2xl font-bold text-[#0F2927]">{t.settings.headerTitle}</h2>
+        <p className="text-sm text-[#4E6764] mt-1">{t.settings.headerSubtitle}</p>
       </div>
 
       {/* Language Selection */}
-      <section className="bg-white rounded-2xl border border-slate-200 p-6 space-y-5">
+      <section className="bg-white rounded-2xl border border-[#DDE7E5] p-6 space-y-5">
         <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#F6F9FC] border border-slate-200 flex items-center justify-center text-[#173B67] shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-[#EAF4F2] border border-[#DDE7E5] flex items-center justify-center text-[#0B4F4A] shrink-0">
             <Globe className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-base font-bold text-[#172B4D]">{t.settings.languageTitle}</h3>
-            <p className="text-sm text-[#718096] mt-0.5 leading-relaxed">
+            <h3 className="text-base font-bold text-[#0F2927]">{t.settings.languageTitle}</h3>
+            <p className="text-sm text-[#4E6764] mt-0.5 leading-relaxed">
               {t.settings.languageBody}
             </p>
           </div>
@@ -83,23 +83,23 @@ export function SettingsPage({
                 onClick={() => setLanguage(opt.id)}
                 className={`p-4 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-3 ${
                   selected
-                    ? 'border-[#173B67] bg-[#F6F9FC] ring-1 ring-[#173B67]'
-                    : 'border-slate-200 bg-white hover:border-[#4DA8DA]'
+                    ? 'border-[#0B4F4A] bg-[#EAF4F2]/70 ring-1 ring-[#0B4F4A]'
+                    : 'border-[#DDE7E5] bg-white hover:border-[#0E8A7D]'
                 } disabled:opacity-60`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-base font-bold text-[#172B4D]">{opt.title}</span>
+                  <span className="text-base font-bold text-[#0F2927]">{opt.title}</span>
                   <span
                     className={`w-5 h-5 rounded-full flex items-center justify-center border ${
                       selected
-                        ? 'bg-[#173B67] border-[#173B67] text-white'
-                        : 'border-slate-300 bg-white'
+                        ? 'bg-[#0B4F4A] border-[#0B4F4A] text-white'
+                        : 'border-[#C5D6D3] bg-white'
                     }`}
                   >
                     {selected && <Check className="w-3 h-3" />}
                   </span>
                 </div>
-                <p className="text-xs text-[#718096] leading-relaxed">{opt.subtitle}</p>
+                <p className="text-xs text-[#4E6764] leading-relaxed">{opt.subtitle}</p>
               </button>
             );
           })}
@@ -107,31 +107,31 @@ export function SettingsPage({
       </section>
 
       {/* Application Preferences */}
-      <section className="bg-white rounded-2xl border border-slate-200 p-6 space-y-5">
+      <section className="bg-white rounded-2xl border border-[#DDE7E5] p-6 space-y-5">
         <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#F6F9FC] border border-slate-200 flex items-center justify-center text-[#4DA8DA] shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-[#EAF4F2] border border-[#DDE7E5] flex items-center justify-center text-[#0E8A7D] shrink-0">
             <SlidersHorizontal className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-base font-bold text-[#172B4D]">{t.settings.appPrefsTitle}</h3>
-            <p className="text-sm text-[#718096] mt-0.5">{t.settings.appPrefsBody}</p>
+            <h3 className="text-base font-bold text-[#0F2927]">{t.settings.appPrefsTitle}</h3>
+            <p className="text-sm text-[#4E6764] mt-0.5">{t.settings.appPrefsBody}</p>
           </div>
         </div>
 
-        <div className="divide-y divide-slate-200 border-t border-slate-200">
+        <div className="divide-y divide-[#DDE7E5] border-t border-[#DDE7E5]">
           <div className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <p className="text-sm font-semibold text-[#172B4D]">{t.settings.defaultViewLabel}</p>
-              <p className="text-xs text-[#718096] mt-0.5">{t.settings.defaultViewDesc}</p>
+              <p className="text-sm font-semibold text-[#0F2927]">{t.settings.defaultViewLabel}</p>
+              <p className="text-xs text-[#4E6764] mt-0.5">{t.settings.defaultViewDesc}</p>
             </div>
-            <div className="inline-flex items-center gap-1 p-1 bg-[#F6F9FC] border border-slate-200 rounded-lg shrink-0 self-start sm:self-auto">
+            <div className="inline-flex items-center gap-1 p-1 bg-[#F4F8F7] border border-[#DDE7E5] rounded-lg shrink-0 self-start sm:self-auto">
               <button
                 type="button"
                 onClick={() => onChangeDefaultViewMode('cards')}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
                   defaultViewMode === 'cards'
-                    ? 'bg-[#173B67] text-white'
-                    : 'text-[#718096] hover:text-[#172B4D]'
+                    ? 'bg-[#0B4F4A] text-white'
+                    : 'text-[#4E6764] hover:text-[#0F2927]'
                 }`}
               >
                 <LayoutGrid className="w-3.5 h-3.5" />
@@ -142,8 +142,8 @@ export function SettingsPage({
                 onClick={() => onChangeDefaultViewMode('table')}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
                   defaultViewMode === 'table'
-                    ? 'bg-[#173B67] text-white'
-                    : 'text-[#718096] hover:text-[#172B4D]'
+                    ? 'bg-[#0B4F4A] text-white'
+                    : 'text-[#4E6764] hover:text-[#0F2927]'
                 }`}
               >
                 <TableIcon className="w-3.5 h-3.5" />
@@ -154,16 +154,16 @@ export function SettingsPage({
 
           <div className="py-4 flex items-center justify-between gap-4">
             <div>
-              <p className="text-sm font-semibold text-[#172B4D]">{t.settings.showTipsLabel}</p>
-              <p className="text-xs text-[#718096] mt-0.5">{t.settings.showTipsDesc}</p>
+              <p className="text-sm font-semibold text-[#0F2927]">{t.settings.showTipsLabel}</p>
+              <p className="text-xs text-[#4E6764] mt-0.5">{t.settings.showTipsDesc}</p>
             </div>
             <button
               type="button"
               role="switch"
               aria-checked={showContextTips}
               onClick={onToggleShowContextTips}
-              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4DA8DA] ${
-                showContextTips ? 'bg-[#20B8C5]' : 'bg-slate-300'
+              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E8A7D] ${
+                showContextTips ? 'bg-[#0E8A7D]' : 'bg-[#C5D6D3]'
               }`}
             >
               <span
@@ -177,55 +177,55 @@ export function SettingsPage({
       </section>
 
       {/* Privacy Information */}
-      <section className="bg-white rounded-2xl border border-slate-200 p-6 space-y-5">
+      <section className="bg-white rounded-2xl border border-[#DDE7E5] p-6 space-y-5">
         <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#F6F9FC] border border-slate-200 flex items-center justify-center text-[#20B8C5] shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-[#EAF4F2] border border-[#DDE7E5] flex items-center justify-center text-[#0B4F4A] shrink-0">
             <ShieldCheck className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-base font-bold text-[#172B4D]">{t.settings.privacyTitle}</h3>
-            <p className="text-sm text-[#718096] mt-0.5">{t.settings.privacyBody}</p>
+            <h3 className="text-base font-bold text-[#0F2927]">{t.settings.privacyTitle}</h3>
+            <p className="text-sm text-[#4E6764] mt-0.5">{t.settings.privacyBody}</p>
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="p-4 rounded-xl bg-[#F6F9FC] border border-slate-200/80">
-            <ShieldCheck className="w-4 h-4 text-[#173B67] mb-2" />
-            <p className="text-sm font-semibold text-[#172B4D]">{t.settings.privacy1Title}</p>
-            <p className="text-xs text-[#718096] mt-1 leading-relaxed">{t.settings.privacy1Body}</p>
+          <div className="p-4 rounded-xl bg-[#F4F8F7] border border-[#DDE7E5]">
+            <ShieldCheck className="w-4 h-4 text-[#0B4F4A] mb-2" />
+            <p className="text-sm font-semibold text-[#0F2927]">{t.settings.privacy1Title}</p>
+            <p className="text-xs text-[#4E6764] mt-1 leading-relaxed">{t.settings.privacy1Body}</p>
           </div>
-          <div className="p-4 rounded-xl bg-[#F6F9FC] border border-slate-200/80">
-            <Lock className="w-4 h-4 text-[#4DA8DA] mb-2" />
-            <p className="text-sm font-semibold text-[#172B4D]">{t.settings.privacy2Title}</p>
-            <p className="text-xs text-[#718096] mt-1 leading-relaxed">{t.settings.privacy2Body}</p>
+          <div className="p-4 rounded-xl bg-[#F4F8F7] border border-[#DDE7E5]">
+            <Lock className="w-4 h-4 text-[#0E8A7D] mb-2" />
+            <p className="text-sm font-semibold text-[#0F2927]">{t.settings.privacy2Title}</p>
+            <p className="text-xs text-[#4E6764] mt-1 leading-relaxed">{t.settings.privacy2Body}</p>
           </div>
-          <div className="p-4 rounded-xl bg-[#F6F9FC] border border-slate-200/80">
-            <EyeOff className="w-4 h-4 text-[#20B8C5] mb-2" />
-            <p className="text-sm font-semibold text-[#172B4D]">{t.settings.privacy3Title}</p>
-            <p className="text-xs text-[#718096] mt-1 leading-relaxed">{t.settings.privacy3Body}</p>
+          <div className="p-4 rounded-xl bg-[#F4F8F7] border border-[#DDE7E5]">
+            <EyeOff className="w-4 h-4 text-[#0B4F4A] mb-2" />
+            <p className="text-sm font-semibold text-[#0F2927]">{t.settings.privacy3Title}</p>
+            <p className="text-xs text-[#4E6764] mt-1 leading-relaxed">{t.settings.privacy3Body}</p>
           </div>
         </div>
       </section>
 
       {/* Session Data Management */}
-      <section className="bg-white rounded-2xl border border-slate-200 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <section className="bg-white rounded-2xl border border-[#DDE7E5] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h3 className="text-base font-bold text-[#172B4D]">{t.settings.sessionTitle}</h3>
-          <p className="text-sm text-[#718096] mt-0.5">{t.settings.sessionBody}</p>
+          <h3 className="text-base font-bold text-[#0F2927]">{t.settings.sessionTitle}</h3>
+          <p className="text-sm text-[#4E6764] mt-0.5">{t.settings.sessionBody}</p>
           {clearedNotice && (
             <p className="text-xs font-semibold text-emerald-700 mt-2">
               {t.settings.sessionClearedNotice}
             </p>
           )}
           {!hasSessionData && !clearedNotice && (
-            <p className="text-xs text-[#718096] mt-2">{t.settings.sessionEmptyNote}</p>
+            <p className="text-xs text-[#4E6764] mt-2">{t.settings.sessionEmptyNote}</p>
           )}
         </div>
         <button
           type="button"
           onClick={handleClear}
           disabled={!hasSessionData}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-[#172B4D] bg-[#F6F9FC] hover:bg-slate-200/70 border border-slate-200 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-[#0F2927] bg-[#F4F8F7] hover:bg-[#EAF4F2] border border-[#DDE7E5] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
         >
           <Trash2 className="w-4 h-4" />
           <span>{t.common.clearSessionData}</span>

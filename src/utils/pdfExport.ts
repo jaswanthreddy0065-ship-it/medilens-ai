@@ -137,8 +137,8 @@ export async function downloadReportPdf(report: AnalyzedReport): Promise<void> {
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(0, 0, pageWidth, pageHeight);
 
-    // Top clinical navy rule
-    ctx.fillStyle = '#173B67';
+    // Top clinical teal rule
+    ctx.fillStyle = '#0B4F4A';
     ctx.fillRect(0, 0, pageWidth, 10);
 
     pages.push(canvas);
@@ -154,11 +154,11 @@ export async function downloadReportPdf(report: AnalyzedReport): Promise<void> {
   };
 
   // Header
-  page.ctx.fillStyle = '#173B67';
+  page.ctx.fillStyle = '#0B4F4A';
   page.ctx.font = `700 34px ${displayFamily}`;
   page.ctx.fillText('MediLens AI', margin, page.y);
 
-  page.ctx.fillStyle = '#4DA8DA';
+  page.ctx.fillStyle = '#0E8A7D';
   page.ctx.font = `600 18px ${fontFamily}`;
   page.ctx.fillText(labels.headerSubtitle, margin + 215, page.y - 4);
   page.y += 28;
@@ -175,7 +175,7 @@ export async function downloadReportPdf(report: AnalyzedReport): Promise<void> {
     page.y += 56;
   }
 
-  page.ctx.fillStyle = '#172B4D';
+  page.ctx.fillStyle = '#0F2927';
   page.ctx.font = `700 26px ${displayFamily}`;
   const titleLines = wrapText(page.ctx, report.reportTitle, contentWidth);
   for (const line of titleLines) {
@@ -183,7 +183,7 @@ export async function downloadReportPdf(report: AnalyzedReport): Promise<void> {
     page.y += 34;
   }
 
-  page.ctx.fillStyle = '#718096';
+  page.ctx.fillStyle = '#4E6764';
   page.ctx.font = `500 17px ${fontFamily}`;
   page.ctx.fillText(
     `${report.labName}  ·  ${report.reportDate}  ·  ${report.fileName}`,
@@ -193,7 +193,7 @@ export async function downloadReportPdf(report: AnalyzedReport): Promise<void> {
   page.y += 30;
 
   // Divider
-  page.ctx.strokeStyle = '#E2E8F0';
+  page.ctx.strokeStyle = '#DDE7E5';
   page.ctx.lineWidth = 1.5;
   page.ctx.beginPath();
   page.ctx.moveTo(margin, page.y);
@@ -202,12 +202,12 @@ export async function downloadReportPdf(report: AnalyzedReport): Promise<void> {
   page.y += 34;
 
   // Overview
-  page.ctx.fillStyle = '#173B67';
+  page.ctx.fillStyle = '#0B4F4A';
   page.ctx.font = `700 22px ${displayFamily}`;
   page.ctx.fillText(labels.overview, margin, page.y);
   page.y += 30;
 
-  page.ctx.fillStyle = '#172B4D';
+  page.ctx.fillStyle = '#0F2927';
   page.ctx.font = `400 18px ${fontFamily}`;
   for (const line of wrapText(page.ctx, report.summary.overview, contentWidth)) {
     ensureSpace(30);
@@ -218,7 +218,7 @@ export async function downloadReportPdf(report: AnalyzedReport): Promise<void> {
 
   // Parameters Header
   ensureSpace(80);
-  page.ctx.fillStyle = '#173B67';
+  page.ctx.fillStyle = '#0B4F4A';
   page.ctx.font = `700 22px ${displayFamily}`;
   page.ctx.fillText(labels.parameters, margin, page.y);
   page.y += 28;
@@ -232,16 +232,16 @@ export async function downloadReportPdf(report: AnalyzedReport): Promise<void> {
     ensureSpace(cardHeight + 18);
 
     // Card background
-    page.ctx.fillStyle = '#F6F9FC';
+    page.ctx.fillStyle = '#F4F8F7';
     page.ctx.fillRect(margin, page.y, contentWidth, cardHeight);
-    page.ctx.strokeStyle = '#E2E8F0';
+    page.ctx.strokeStyle = '#DDE7E5';
     page.ctx.lineWidth = 1.2;
     page.ctx.strokeRect(margin, page.y, contentWidth, cardHeight);
 
     let cardY = page.y + 30;
 
     // Test Name + Status
-    page.ctx.fillStyle = '#172B4D';
+    page.ctx.fillStyle = '#0F2927';
     page.ctx.font = `700 19px ${displayFamily}`;
     page.ctx.fillText(param.testName, margin + 18, cardY);
 
@@ -260,7 +260,7 @@ export async function downloadReportPdf(report: AnalyzedReport): Promise<void> {
     page.ctx.fillText(statusStr, margin + contentWidth - statusWidth - 18, cardY);
 
     cardY += 28;
-    page.ctx.fillStyle = '#172B4D';
+    page.ctx.fillStyle = '#0F2927';
     page.ctx.font = `600 17px ${monoFamily}`;
     const unitPart = param.unit !== 'Unavailable' ? ` ${param.unit}` : '';
     page.ctx.fillText(
@@ -270,7 +270,7 @@ export async function downloadReportPdf(report: AnalyzedReport): Promise<void> {
     );
 
     cardY += 30;
-    page.ctx.fillStyle = '#172B4D';
+    page.ctx.fillStyle = '#0F2927';
     page.ctx.font = `400 17px ${fontFamily}`;
     for (const line of expLines) {
       page.ctx.fillText(line, margin + 18, cardY);
@@ -278,7 +278,7 @@ export async function downloadReportPdf(report: AnalyzedReport): Promise<void> {
     }
 
     cardY += 6;
-    page.ctx.fillStyle = '#718096';
+    page.ctx.fillStyle = '#4E6764';
     page.ctx.font = `400 16px ${fontFamily}`;
     for (const line of ctxLines) {
       page.ctx.fillText(line, margin + 18, cardY);
@@ -292,12 +292,12 @@ export async function downloadReportPdf(report: AnalyzedReport): Promise<void> {
   if (report.summary.keyObservations.length > 0) {
     ensureSpace(90);
     page.y += 10;
-    page.ctx.fillStyle = '#173B67';
+    page.ctx.fillStyle = '#0B4F4A';
     page.ctx.font = `700 22px ${displayFamily}`;
     page.ctx.fillText(labels.observations, margin, page.y);
     page.y += 28;
 
-    page.ctx.fillStyle = '#172B4D';
+    page.ctx.fillStyle = '#0F2927';
     page.ctx.font = `400 17px ${fontFamily}`;
     for (const obs of report.summary.keyObservations) {
       const lines = wrapText(page.ctx, `• ${obs}`, contentWidth);
@@ -314,12 +314,12 @@ export async function downloadReportPdf(report: AnalyzedReport): Promise<void> {
   if (report.summary.questionsForDoctor.length > 0) {
     ensureSpace(90);
     page.y += 12;
-    page.ctx.fillStyle = '#173B67';
+    page.ctx.fillStyle = '#0B4F4A';
     page.ctx.font = `700 22px ${displayFamily}`;
     page.ctx.fillText(labels.questions, margin, page.y);
     page.y += 28;
 
-    page.ctx.fillStyle = '#172B4D';
+    page.ctx.fillStyle = '#0F2927';
     page.ctx.font = `400 17px ${fontFamily}`;
     for (const q of report.summary.questionsForDoctor) {
       const lines = wrapText(page.ctx, `• ${q}`, contentWidth);
@@ -339,18 +339,18 @@ export async function downloadReportPdf(report: AnalyzedReport): Promise<void> {
   ensureSpace(disclaimerBoxHeight + 24);
   page.y += 16;
 
-  page.ctx.fillStyle = '#F6F9FC';
+  page.ctx.fillStyle = '#F4F8F7';
   page.ctx.fillRect(margin, page.y, contentWidth, disclaimerBoxHeight);
-  page.ctx.strokeStyle = '#CBD5E1';
+  page.ctx.strokeStyle = '#DDE7E5';
   page.ctx.lineWidth = 1.2;
   page.ctx.strokeRect(margin, page.y, contentWidth, disclaimerBoxHeight);
 
-  page.ctx.fillStyle = '#173B67';
+  page.ctx.fillStyle = '#0B4F4A';
   page.ctx.font = `700 17px ${displayFamily}`;
   page.ctx.fillText(labels.disclaimer, margin + 18, page.y + 30);
 
   let dy = page.y + 56;
-  page.ctx.fillStyle = '#718096';
+  page.ctx.fillStyle = '#4E6764';
   page.ctx.font = `400 16px ${fontFamily}`;
   for (const line of disclaimerLines) {
     page.ctx.fillText(line, margin + 18, dy);
@@ -360,7 +360,7 @@ export async function downloadReportPdf(report: AnalyzedReport): Promise<void> {
   // Footer page numbers
   pages.forEach((canvas, index) => {
     const ctx = canvas.getContext('2d')!;
-    ctx.fillStyle = '#718096';
+    ctx.fillStyle = '#4E6764';
     ctx.font = `500 14px ${fontFamily}`;
     const footerText = `MediLens AI  ·  ${labels.pageLabel} ${index + 1} / ${pages.length}`;
     ctx.fillText(footerText, margin, pageHeight - 36);
